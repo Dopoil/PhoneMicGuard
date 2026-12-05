@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import androidx.core.content.ContextCompat
 import io.github.dopoil.phonemicguard.config.HookConfigStore
 import io.github.dopoil.phonemicguard.config.ModuleConfig
 import io.github.libxposed.api.XposedInterface
@@ -127,11 +128,7 @@ object SystemServerBridge {
         }
 
         val appCtx = context.applicationContext ?: context
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            appCtx.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
-        } else {
-            appCtx.registerReceiver(receiver, filter)
-        }
+        ContextCompat.registerReceiver(appCtx, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         BluetoothAudioHook.initSystemA2dpProxy(appCtx)
         HookDiagnostics.recordHookPoint("SystemServerBridge.IPCReceiver")
     }

@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         UiEdgeToEdge.apply(this, binding.scrollView)
 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        binding.tvFooter.text = "PhoneMicGuard v${BuildConfig.VERSION_NAME} · Modern Xposed API 101/102"
+        binding.tvFooter.text = getString(R.string.home_footer, BuildConfig.VERSION_NAME)
 
         config = UiPrefsStore.load(this)
         bindConfigToViews()
@@ -197,9 +197,9 @@ class MainActivity : AppCompatActivity() {
                 ModuleStatus.pushConfigToSystemServer(this, config)
                 if (systemServerActive) {
                     val msg = if (config.hotToggleEnabled) {
-                        "已实时同步至系统框架"
+                        getString(R.string.toast_sync_live)
                     } else {
-                        "已保存，重新插拔或重连生效"
+                        getString(R.string.toast_saved_replug)
                     }
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 }
@@ -299,16 +299,16 @@ class MainActivity : AppCompatActivity() {
                     title = getString(R.string.hero_checking_title),
                     badge = getString(R.string.hero_checking_sub),
                     subtitle = getString(R.string.hero_active_sub),
-                    actionHint = "正在连接系统框架…"
+                    actionHint = getString(R.string.hero_action_connecting)
                 )
             }
 
             systemServerActive && config.enabled -> {
                 val activeScopeLabel = when {
                     config.blockBluetoothMic && config.blockBluetoothScoKeepA2dp ->
-                        "有线 + 蓝牙麦已拦截 · 强保立体声"
+                        getString(R.string.hero_active_scope_bluetooth)
                     config.blockBluetoothMic ->
-                        "有线 + 蓝牙麦均由手机麦接管"
+                        getString(R.string.hero_active_scope_all)
                     else ->
                         getString(R.string.hero_active_sub)
                 }
@@ -317,11 +317,16 @@ class MainActivity : AppCompatActivity() {
                     fgRes = R.color.status_ok_fg,
                     iconRes = R.drawable.ic_shield_check,
                     title = getString(R.string.hero_active_title),
-                    badge = "$apiTag · 已拦截 $totalBlockedCount 次",
+                    badge = getString(R.string.hero_active_badge, apiTag, totalBlockedCount),
                     subtitle = activeScopeLabel,
-                    actionHint = "点此查看系统诊断 · 点下方状态卡可实测"
+                    actionHint = getString(R.string.hero_active_action)
                 )
-                binding.tvNavDiagnosticsSub.text = "$apiTag · $hookPointsCount 个挂载点 · 已拦截 $totalBlockedCount 次"
+                binding.tvNavDiagnosticsSub.text = getString(
+                    R.string.home_sync_hook_count,
+                    apiTag,
+                    hookPointsCount,
+                    totalBlockedCount
+                )
             }
 
             systemServerActive && !config.enabled -> {
@@ -330,11 +335,11 @@ class MainActivity : AppCompatActivity() {
                     fgRes = R.color.status_paused_fg,
                     iconRes = R.drawable.ic_mic,
                     title = getString(R.string.hero_paused_title),
-                    badge = "$apiTag · 保护已关闭",
+                    badge = getString(R.string.hero_paused_badge, apiTag),
                     subtitle = getString(R.string.hero_paused_sub),
-                    actionHint = "打开右上角开关立即恢复"
+                    actionHint = getString(R.string.hero_paused_action)
                 )
-                binding.tvNavDiagnosticsSub.text = "$apiTag · 当前已暂停拦截"
+                binding.tvNavDiagnosticsSub.text = getString(R.string.hero_paused_diagnostics, apiTag)
             }
 
             else -> {
@@ -345,17 +350,19 @@ class MainActivity : AppCompatActivity() {
                     fgRes = R.color.status_warn_fg,
                     iconRes = R.drawable.ic_info,
                     title = when {
-                        svcBound -> "请重启或软重启以激活系统框架"
+                        svcBound -> getString(R.string.hero_restart_title)
                         selfHooked -> getString(R.string.hero_self_only_title)
                         else -> getString(R.string.hero_inactive_title)
                     },
-                    badge = svcLabel ?: if (selfHooked) "请检查系统框架作用域" else "未检测到系统框架 Hook",
+                    badge = svcLabel ?: getString(
+                        if (selfHooked) R.string.hero_check_scope else R.string.hero_no_framework_hook
+                    ),
                     subtitle = if (svcBound) {
-                        "已连接 $svcLabel，请确认勾选「系统框架」后重启（临时 Root 请软重启）"
+                        getString(R.string.hero_service_connected_sub, svcLabel)
                     } else {
                         getString(if (selfHooked) R.string.hero_self_only_sub else R.string.hero_inactive_sub)
                     },
-                    actionHint = "点此查看激活指引"
+                    actionHint = getString(R.string.hero_action_guide)
                 )
                 binding.tvNavDiagnosticsSub.text = getString(R.string.nav_diagnostics_desc)
             }
@@ -407,11 +414,16 @@ class MainActivity : AppCompatActivity() {
         if (hasUsbOut || has35mmOut) {
             val typeLabel = when {
                 hasUsbOut && has35mmOut -> "3.5mm + Type-C"
-                hasUsbOut -> "Type-C 已连接"
-                else -> "3.5mm 已连接"
+                hasUsbOut -> getString(R.string.wired_type_usb_connected)
+                else -> getString(R.string.wired_type_35mm_connected)
             }
-            binding.tvTileWiredState.text = if (hasWiredMicOnline) "$typeLabel · 麦在线" else "$typeLabel · 手机麦"
-            binding.tvTileWiredDetail.text = if (hasWiredMicOnline) "耳机麦未被屏蔽" else "已接管为内置麦克风"
+            binding.tvTileWiredState.text = getString(
+                if (hasWiredMicOnline) R.string.wired_mic_online else R.string.wired_phone_mic,
+                typeLabel
+            )
+            binding.tvTileWiredDetail.text = getString(
+                if (hasWiredMicOnline) R.string.wired_mic_unblocked else R.string.wired_mic_routed
+            )
             val tintRes = if (hasWiredMicOnline) R.color.status_warn_fg else R.color.status_ok_fg
             binding.ivTileWiredIcon.setImageResource(if (hasUsbOut) R.drawable.ic_usb else R.drawable.ic_headphones)
             binding.ivTileWiredIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, tintRes))
@@ -422,8 +434,8 @@ class MainActivity : AppCompatActivity() {
                 ContextCompat.getColor(this, R.color.md_text_secondary)
             )
             binding.tvTileWiredState.setTextColor(ContextCompat.getColor(this, R.color.md_text_primary))
-            binding.tvTileWiredState.text = "未连接"
-            binding.tvTileWiredDetail.text = "3.5mm / Type-C 待接入"
+            binding.tvTileWiredState.text = getString(R.string.state_not_connected)
+            binding.tvTileWiredDetail.text = getString(R.string.wired_pending)
         }
 
         // 2. Bluetooth wireless tile + Bluetooth section live codec strip
@@ -436,12 +448,12 @@ class MainActivity : AppCompatActivity() {
             )
             val stateLabel = when {
                 config.enabled && config.blockBluetoothMic && config.blockBluetoothScoKeepA2dp ->
-                    "已连接 · 强保立体声"
+                    getString(R.string.bt_state_stereo)
                 config.enabled && config.blockBluetoothMic && !hasBtMicOnline ->
-                    "已连接 · 麦已屏蔽"
+                    getString(R.string.bt_state_blocked)
                 config.enabled && config.blockBluetoothMic && hasBtMicOnline ->
-                    "已连接 · 蓝牙麦在线"
-                else -> "已连接 · 零影响"
+                    getString(R.string.bt_state_mic_online)
+                else -> getString(R.string.bt_state_unaffected)
             }
             binding.tvTileBtState.setTextColor(ContextCompat.getColor(this, R.color.status_bt_fg))
             binding.tvTileBtState.text = stateLabel
@@ -454,7 +466,7 @@ class MainActivity : AppCompatActivity() {
             binding.pillHomeBtCodec.text = if (btStatus.bitrateLabel.isNotEmpty()) {
                 "${btStatus.codecLabel} · ${btStatus.bitrateLabel}"
             } else {
-                "编码 ${btStatus.codecLabel}"
+                getString(R.string.codec_label, btStatus.codecLabel)
             }
             binding.pillHomeBtRate.text = btStatus.sampleRateLabel
             binding.pillHomeBtBits.text = btStatus.bitDepthLabel
@@ -463,11 +475,11 @@ class MainActivity : AppCompatActivity() {
                 ContextCompat.getColor(this, R.color.md_text_secondary)
             )
             binding.tvTileBtState.setTextColor(ContextCompat.getColor(this, R.color.md_text_primary))
-            binding.tvTileBtState.text = "未连接"
+            binding.tvTileBtState.text = getString(R.string.state_not_connected)
             binding.tvTileBtDetail.text = if (config.enabled && config.blockBluetoothMic) {
-                "已开启蓝牙麦屏蔽"
+                getString(R.string.bt_blocking_enabled)
             } else {
-                "当前默认不屏蔽蓝牙麦"
+                getString(R.string.bt_default_unblocked)
             }
             binding.layoutBtCodecStrip.visibility = View.GONE
         }

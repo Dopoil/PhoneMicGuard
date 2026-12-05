@@ -3,6 +3,7 @@ package io.github.dopoil.phonemicguard.ui
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import io.github.dopoil.phonemicguard.R
 import io.github.dopoil.phonemicguard.config.ModuleConfig
 import io.github.dopoil.phonemicguard.config.UiPrefsStore
 import io.github.dopoil.phonemicguard.databinding.ActivityAdvancedSettingsBinding
@@ -52,7 +53,7 @@ class AdvancedSettingsActivity : AppCompatActivity() {
                 updateSubSwitchState()
                 UiPrefsStore.save(this, config)
                 ModuleStatus.pushConfigToSystemServer(this, config)
-                Toast.makeText(this, "设置已保存并同步", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_settings_saved, Toast.LENGTH_SHORT).show()
             }
         }
 

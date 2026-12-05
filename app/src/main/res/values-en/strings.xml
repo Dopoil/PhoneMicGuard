@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneMicGuard</string>
+    <string name="app_subtitle">External Headset Microphone Protection</string>
+    <string name="xposed_description">When a wired 3.5 mm or USB-C headset is connected, route recording to the phone\'s built-in microphone. Optionally block Bluetooth headset microphones and prevent Bluetooth audio quality from dropping during gaming. View Bluetooth codec, sample rate, and bit depth in real time (Android 10–16).</string>
+
+    <!-- Home Hero Status -->
+    <string name="hero_checking_title">Checking status…</string>
+    <string name="hero_checking_sub">Connecting to the system audio framework</string>
+    <string name="hero_active_title">Phone microphone protection is active</string>
+    <string name="hero_active_sub">System recording is routed through the phone\'s built-in microphone</string>
+    <string name="hero_paused_title">Protection is paused</string>
+    <string name="hero_paused_sub">System recording behavior has been restored. Turn on the switch to resume protection.</string>
+    <string name="hero_inactive_title">System framework not activated</string>
+    <string name="hero_inactive_sub">Tap to view setup instructions for full root, temporary root, or LSPatch</string>
+    <string name="hero_self_only_title">No response from the system framework</string>
+    <string name="hero_self_only_sub">In LSPosed, enable the System Framework (system) scope, then reboot or soft reboot</string>
+
+    <!-- Home Sections -->
+    <string name="section_wired_rules">Wired Headset Microphone Rules</string>
+    <string name="section_bt_rules">Bluetooth Headset Microphone Rules</string>
+    <string name="section_tools">System &amp; Tools</string>
+
+    <!-- Wired Settings Copy -->
+    <string name="setting_35mm_title">3.5 mm Wired Headsets</string>
+    <string name="setting_35mm_desc">Block microphones on 3.5 mm and analog USB-C headsets while keeping audio playback working</string>
+    <string name="setting_35mm_downgrade_title">Identify as headphones (recommended)</string>
+    <string name="setting_35mm_downgrade_desc">Update status-bar and app detection without affecting inline headset controls</string>
+    <string name="setting_usb_title">USB-C Digital Headsets &amp; Adapters</string>
+    <string name="setting_usb_desc">Block microphones on digital headsets and USB-C DAC adapters; also fix muted playback with headphones that have no mic</string>
+    <string name="setting_pure_usb_title">Also block standalone USB microphones</string>
+    <string name="setting_pure_usb_desc">Off by default to avoid affecting standalone microphones without playback, such as DJI and RØDE devices</string>
+
+    <!-- Bluetooth Settings Copy -->
+    <string name="setting_bt_mic_title">Block Bluetooth Headset Microphones</string>
+    <string name="setting_bt_mic_desc">Block Classic Bluetooth and LE Audio headset microphones and use the phone\'s built-in mic instead, while keeping playback working</string>
+    <string name="setting_bt_keep_a2dp_title">Prevent Bluetooth Quality Downgrade (Keep Stereo)</string>
+    <string name="setting_bt_keep_a2dp_desc">Outside cellular calls, prevent low-quality SCO audio and keep A2DP stereo. Cellular calls are allowed automatically; some voice apps may switch playback to the earpiece.</string>
+    <string name="setting_hot_toggle_title">Apply changes immediately</string>
+    <string name="setting_hot_toggle_desc">Sync setting changes whenever possible, without unplugging or reconnecting the headset</string>
+
+    <!-- Secondary Navigation Entries -->
+    <string name="nav_monitor_title">Audio Monitor &amp; Mic Test</string>
+    <string name="nav_monitor_desc">View Bluetooth codec details and audio devices, then tap the microphones to verify the recording source</string>
+    <string name="nav_diagnostics_title">System Diagnostics &amp; Hook Log</string>
+    <string name="nav_diagnostics_desc">View framework status, interception counts, and event logs; copy the report with one tap</string>
+    <string name="nav_advanced_title">Advanced &amp; Compatibility</string>
+    <string name="nav_advanced_desc">LSPatch per-app fallback mode, verbose logs, and setup help</string>
+
+    <!-- Audio Monitor Page -->
+    <string name="title_monitor">Audio Monitor &amp; Mic Test</string>
+    <string name="monitor_tap_guide">Connect a headset and tap Start below. Tap the phone\'s bottom microphone and the headset microphone in turn; watch the level meter and routed device to confirm which mic is recording.</string>
+    <string name="btn_start_mic_test">Start Live Monitor</string>
+    <string name="btn_stop_mic_test">Stop Monitoring</string>
+    <string name="btn_record_playback">Record 3 sec &amp; Play Back</string>
+    <string name="mic_routed_idle">Waiting to start test</string>
+    <string name="label_input_devices">Input Devices (Microphones)</string>
+    <string name="label_output_devices">Output Devices (Playback)</string>
+
+    <!-- Diagnostics Page -->
+    <string name="title_diagnostics">System Diagnostics &amp; Logs</string>
+    <string name="btn_ping_system">Check Again</string>
+    <string name="btn_copy_diagnostics">Copy Report</string>
+
+    <!-- Advanced Settings Page -->
+    <string name="title_advanced">Advanced &amp; Compatibility</string>
+    <string name="switch_app_fallback_title">Per-app fallback mode</string>
+    <string name="switch_app_fallback_summary">For LSPatch or per-app scope when the system framework cannot be hooked. Applies only to standard Java recording apps.</string>
+    <string name="switch_app_filter_title">Hide external inputs from apps</string>
+    <string name="switch_app_filter_summary">In fallback mode, hide blocked headset microphones from app device queries without affecting playback</string>
+    <string name="switch_verbose_log_title">Verbose debug log</string>
+    <string name="switch_verbose_log_summary">Log each audio device connection and filtering decision to help troubleshoot device-specific compatibility issues</string>
+
+    <!-- Activation Guide -->
+    <string name="guide_title">How to Activate PhoneMicGuard</string>
+    <string name="guide_full_root_title">Full Root (Magisk / KernelSU / APatch)</string>
+    <string name="guide_full_root_body">Open the LSPosed Manager → enable PhoneMicGuard → select only System Framework (system) → reboot your phone to activate it system-wide.</string>
+    <string name="guide_temp_root_title">Temporary Root (do not hard reboot)</string>
+    <string name="guide_temp_root_body">Enable PhoneMicGuard in LSPosed and select System Framework (system), then perform a soft reboot (restart userspace) to activate the module. This avoids losing temporary root with a full reboot.</string>
+    <string name="guide_lspatch_title">No Root / LSPatch Fallback</string>
+    <string name="guide_lspatch_body">Embed PhoneMicGuard into the target chat or recording app with LSPatch, and enable Advanced &amp; Compatibility → Per-app fallback mode. This mode works only with standard Java recording; it cannot cover native game voice chat or cellular calls.</string>
+    <string name="btn_got_it">Got it</string>
+
+    <!-- Dynamic UI copy -->
+    <string name="home_footer">PhoneMicGuard v%1$s · Modern Xposed API 101/102</string>
+    <string name="toast_sync_live">Synced with the system framework</string>
+    <string name="toast_saved_replug">Saved. Unplug/reconnect the headset to apply.</string>
+    <string name="hero_action_connecting">Connecting to the system framework…</string>
+    <string name="hero_active_scope_bluetooth">Wired and Bluetooth mics blocked · Stereo preserved</string>
+    <string name="hero_active_scope_all">Phone mic is handling wired and Bluetooth recording</string>
+    <string name="hero_active_badge">%1$s · %2$d interceptions</string>
+    <string name="hero_active_action">Tap for system diagnostics · Tap the status tiles below to test</string>
+    <string name="hero_paused_badge">%1$s · Protection is off</string>
+    <string name="hero_paused_action">Turn on the switch in the top-right to resume</string>
+    <string name="hero_paused_diagnostics">%1$s · Interception is currently paused</string>
+    <string name="hero_restart_title">Reboot or soft reboot to activate the system framework</string>
+    <string name="hero_check_scope">Check the System Framework scope</string>
+    <string name="hero_no_framework_hook">No System Framework hook detected</string>
+    <string name="hero_service_connected_sub">%1$s is connected. Select System Framework, then reboot (temporary root users should soft reboot).</string>
+    <string name="hero_action_guide">Tap to view activation instructions</string>
+    <string name="home_wired_title">Wired Headset</string>
+    <string name="home_bt_title">Bluetooth</string>
+    <string name="home_status_hint">Tap a status card for a live test and framework details</string>
+    <string name="home_bt_device">Bluetooth Headset</string>
+    <string name="home_a2dp_media">A2DP Media</string>
+    <string name="home_codec_placeholder">Codec --</string>
+    <string name="home_rate_placeholder">-- kHz</string>
+    <string name="home_bits_placeholder">-- bit</string>
+    <string name="wired_type_usb_connected">USB-C connected</string>
+    <string name="wired_type_35mm_connected">3.5 mm connected</string>
+    <string name="wired_mic_online">%1$s · Headset mic active</string>
+    <string name="wired_phone_mic">%1$s · Phone mic</string>
+    <string name="wired_mic_unblocked">Headset mic is not blocked</string>
+    <string name="wired_mic_routed">Recording routed to the built-in mic</string>
+    <string name="state_not_connected">Not connected</string>
+    <string name="wired_pending">Waiting for 3.5 mm / USB-C connection</string>
+    <string name="bt_state_stereo">Connected · Stereo preserved</string>
+    <string name="bt_state_blocked">Connected · Mic blocked</string>
+    <string name="bt_state_mic_online">Connected · Bluetooth mic active</string>
+    <string name="bt_state_unaffected">Connected · Unaffected</string>
+    <string name="bt_blocking_enabled">Bluetooth mic blocking is enabled</string>
+    <string name="bt_default_unblocked">Bluetooth mic is allowed by default</string>
+    <string name="codec_label">Codec %1$s</string>
+    <string name="home_sync_hook_count">%1$s · %2$d hook points · %3$d interceptions</string>
+    <string name="toast_settings_saved">Settings saved and synced</string>
+
+    <string name="monitor_mic_permission">Microphone permission is required for the mic test. Core protection is not affected.</string>
+    <string name="monitor_devices_refreshed">Device list and Bluetooth details refreshed</string>
+    <string name="monitor_bt_spec_disconnected">Bluetooth Audio (Not Connected)</string>
+    <string name="monitor_bt_spec_desc">Connect a Bluetooth headset to view its codec, sample rate, and bit depth in real time</string>
+    <string name="monitor_codec_format">Codec</string>
+    <string name="monitor_channel_mode">Channel</string>
+    <string name="monitor_bt_blocked_stereo">Bluetooth mic blocked · Quality protection is active</string>
+    <string name="monitor_bt_blocked_phone_mic">Bluetooth mic blocked · Recording uses the phone\'s built-in mic</string>
+    <string name="monitor_bt_unblocked">Bluetooth mic is not blocked (default behavior)</string>
+    <string name="monitor_codec_bitrate">Codec · %1$s</string>
+    <string name="monitor_channel_label">Channel · %1$s</string>
+    <string name="monitor_no_input_device">No input devices detected</string>
+    <string name="monitor_no_output_device">No output devices detected</string>
+    <string name="monitor_bt_test_title">Bluetooth Audio Details</string>
+    <string name="monitor_bt_test_subtitle">Live sample rate, bit depth, and transport codec</string>
+    <string name="monitor_sample_rate">Sample rate</string>
+    <string name="monitor_tap_test_title">Tap to Test the Microphone</string>
+    <string name="monitor_routed_hardware">Actual routed device: %1$s</string>
+    <string name="monitor_routed_waiting">Actual routed device: detected when monitoring or recording starts</string>
+    <string name="monitor_refresh_devices">Refresh List</string>
+    <string name="monitor_phone_builtin_mic">Phone Built-in Microphone</string>
+    <string name="monitor_main_secondary_mic">Main / secondary microphone</string>
+    <string name="monitor_tag_builtin_mic">Built-in mic</string>
+    <string name="monitor_bt_call_headset">Bluetooth Call Headset</string>
+    <string name="monitor_bt_media_headset">Bluetooth Media Headphones</string>
+    <string name="monitor_bt_le_headset">Bluetooth LE Audio Headset</string>
+    <string name="monitor_bt_le_speaker">Bluetooth LE Audio Speaker</string>
+    <string name="monitor_bt_audio_device">Bluetooth Audio Device</string>
+    <string name="monitor_bt_playback">Bluetooth playback</string>
+    <string name="monitor_bt_mic_online">Bluetooth mic active</string>
+    <string name="monitor_bt_retained">Bluetooth mic allowed</string>
+    <string name="monitor_wired_headset_mic">3.5 mm Headset Microphone</string>
+    <string name="monitor_wired_headphones">3.5 mm Wired Headphones</string>
+    <string name="monitor_wired_mic_online">Wired mic active</string>
+    <string name="monitor_wired_playback">Wired playback</string>
+    <string name="monitor_wired_headphones_no_mic">3.5 mm Headphones (No Mic)</string>
+    <string name="monitor_usb_digital_mic">USB-C Digital Headset Mic</string>
+    <string name="monitor_usb_digital_headphones">USB-C Digital Headphones</string>
+    <string name="monitor_usb_mic_online">USB mic active</string>
+    <string name="monitor_typec_playback">USB-C playback</string>
+    <string name="monitor_usb_external_mic">External USB Microphone / DAC</string>
+    <string name="monitor_usb_audio_output">USB-C / USB Audio Output</string>
+    <string name="monitor_usb_input">USB input</string>
+    <string name="monitor_usb_playback">USB playback</string>
+    <string name="monitor_phone_speaker">Phone Speaker</string>
+    <string name="monitor_builtin_playback">Built-in playback</string>
+    <string name="monitor_phone_earpiece">Phone Earpiece</string>
+    <string name="monitor_builtin_earpiece">Built-in earpiece</string>
+    <string name="monitor_telephony_channel">Telephony Baseband</string>
+    <string name="monitor_system_channel">System channel</string>
+    <string name="monitor_system_loopback">System Loopback</string>
+    <string name="monitor_other_device">Other audio device (type=%1$d)</string>
+    <string name="monitor_input">Input</string>
+    <string name="monitor_output">Output</string>
+    <string name="monitor_route_phone_mic">Phone built-in microphone</string>
+    <string name="monitor_route_bt_mic">Bluetooth headset microphone</string>
+    <string name="monitor_route_external_mic">External wired/USB microphone</string>
+    <string name="monitor_mic_error">Microphone monitoring failed: %1$s</string>
+    <string name="monitor_record_error">Recording/playback failed: %1$s</string>
+    <string name="monitor_recording">Recording for 3 seconds… Tap the phone\'s bottom microphone</string>
+    <string name="monitor_playing_recording">Playing back the recording (source: %1$s)…</string>
+    <string name="monitor_record_playback">Record 3 sec &amp; Play Back</string>
+    <string name="audio_recorder_init_failed">AudioRecord initialization failed</string>
+    <string name="device_unknown">Unknown device</string>
+    <string name="device_builtin_mic">Phone built-in microphone (BUILTIN_MIC)</string>
+    <string name="device_earpiece">Earpiece (EARPIECE)</string>
+    <string name="device_speaker">Speaker (SPEAKER)</string>
+    <string name="device_wired_headset">3.5 mm wired headset with mic (WIRED_HEADSET)</string>
+    <string name="device_wired_headphones">3.5 mm headphones without mic (WIRED_HEADPHONES)</string>
+    <string name="device_usb_headset">USB-C digital headset (USB_HEADSET)</string>
+    <string name="device_usb_audio">USB audio device (USB_DEVICE)</string>
+    <string name="device_usb_accessory">USB audio accessory (USB_ACCESSORY)</string>
+    <string name="device_bt_sco">Bluetooth call headset (BT_SCO)</string>
+    <string name="device_bt_a2dp">Bluetooth media headset (BT_A2DP)</string>
+    <string name="device_hearing_aid">Bluetooth hearing aid (HEARING_AID)</string>
+    <string name="device_ble_headset">Bluetooth LE Audio headset (BLE_HEADSET)</string>
+    <string name="device_ble_speaker">Bluetooth LE Audio speaker (BLE_SPEAKER)</string>
+    <string name="device_ble_broadcast">Bluetooth LE Audio broadcast (BLE_BROADCAST)</string>
+    <string name="device_telephony">Telephony baseband (TELEPHONY)</string>
+    <string name="device_remote_submix">System loopback (REMOTE_SUBMIX)</string>
+    <string name="device_other_type">Other type (type=%1$d)</string>
+
+    <string name="diagnostics_ping_title">Checking the system framework…</string>
+    <string name="diagnostics_connected_title">System framework connected · %1$s</string>
+    <string name="diagnostics_framework_connected">Connected (RemotePreferences)</string>
+    <string name="diagnostics_broadcast_sync">Broadcast hot-sync channel</string>
+    <string name="diagnostics_not_connected">Not connected</string>
+    <string name="diagnostics_running_framework">Framework: %1$s</string>
+    <string name="diagnostics_config_sync">Config sync: %1$s</string>
+    <string name="diagnostics_authorized_scope">Authorized scope: %1$s</string>
+    <string name="diagnostics_bt_stats">Bluetooth: blocked=%1$d | quality protection (A2DP)=%2$d | allowed=%3$d</string>
+    <string name="diagnostics_bt_specs">Bluetooth details: %1$s</string>
+    <string name="diagnostics_hook_points">Active hook points (%1$d):</string>
+    <string name="diagnostics_none">(none)</string>
+    <string name="diagnostics_active_usb_cards">Active USB playback cards: %1$s</string>
+    <string name="diagnostics_tracked_inputs">Tracked input devices: %1$s</string>
+    <string name="diagnostics_no_events">No interception events yet. Connect a headset, then tap Check Again.</string>
+    <string name="diagnostics_self_only">System framework not responding (only the app\'s self-check is active)</string>
+    <string name="diagnostics_no_hook">No System Framework hook detected</string>
+    <string name="diagnostics_no_response">No response from system_server. Check the following:</string>
+    <string name="diagnostics_full_root_hint">  1. Full root: In LSPosed, select only System Framework (system), then reboot.</string>
+    <string name="diagnostics_temp_root_hint">  2. Temporary root: Select System Framework (system), then soft reboot to avoid losing root.</string>
+    <string name="diagnostics_lspatch_hint">  3. No root / LSPatch: This page shows system framework logs only; per-app fallback does not use system_server.</string>
+    <string name="diagnostics_no_framework_logs">(No system framework logs yet)</string>
+    <string name="diagnostics_report_title">=== PhoneMicGuard v%1$s Diagnostics Report ===</string>
+    <string name="diagnostics_report_status">Status: %1$s</string>
+    <string name="diagnostics_report_device">Device: %1$s</string>
+    <string name="diagnostics_report_stats">Stats: %1$s</string>
+    <string name="diagnostics_report_mounts">--- Hooks &amp; Tracking ---</string>
+    <string name="diagnostics_report_inputs">--- Current System Input Devices ---</string>
+    <string name="diagnostics_report_outputs">--- Current System Output Devices ---</string>
+    <string name="diagnostics_report_logs">--- Interception Event Log ---</string>
+    <string name="diagnostics_copy_wait">Wait for the check to finish before copying</string>
+    <string name="diagnostics_copy_done">Full diagnostics report copied to clipboard</string>
+    <string name="diagnostics_wired_usb_blocked">Wired/USB interceptions</string>
+    <string name="diagnostics_bt_blocked">Bluetooth mic interceptions</string>
+    <string name="diagnostics_downgrade_quality">Fallback / quality protection</string>
+    <string name="diagnostics_mounts_title">System Hooks &amp; Runtime Status</string>
+    <string name="diagnostics_wait_framework">Waiting for framework response…</string>
+    <string name="diagnostics_logs_title">Live Interceptions &amp; Runtime Log</string>
+    <string name="diagnostics_no_logs">No log entries yet</string>
+    <string name="settings_app_fallback_section">No Root / LSPatch Per-App Compatibility</string>
+    <string name="settings_developer_section">Developer Options</string>
+    <string name="settings_guide_section">Setup &amp; Usage Guide</string>
+    <string name="monitor_stereo">Stereo</string>
+    <string name="monitor_mono">Mono</string>
+    <string name="monitor_sco_low_quality">SCO Call (Low Quality)</string>
+    <string name="monitor_a2dp_media">A2DP Media</string>
+    <string name="monitor_bt_audio">Bluetooth Audio</string>
+    <string name="monitor_bt_headset">Bluetooth Headset</string>
+    <string name="monitor_adaptive">Adaptive</string>
+    <string name="monitor_bt_no_device">No Bluetooth audio device connected</string>
+    <string name="diagnostics_log_blocked_state">Blocked</string>
+    <string name="diagnostics_log_allowed_state">Allowed</string>
+    <string name="diagnostics_log_master_disabled">Module master switch is off</string>
+    <string name="diagnostics_log_bluetooth_allowed">Bluetooth mic blocking is disabled (allowed)</string>
+    <string name="diagnostics_log_output_allowed">Output device allowed</string>
+    <string name="diagnostics_log_other_input_allowed">Non-target input device allowed</string>
+    <string name="diagnostics_log_35mm_disabled">3.5 mm blocking is disabled</string>
+    <string name="diagnostics_log_usb_disabled">USB-C blocking is disabled</string>
+    <string name="diagnostics_log_pure_usb_allowed">Standalone USB microphone (no playback channel) allowed</string>
+    <string name="diagnostics_log_35mm_blocked">3.5 mm/analog headset mic blocked</string>
+    <string name="diagnostics_log_usb_headset_blocked">USB-C digital headset mic blocked</string>
+    <string name="diagnostics_log_usb_combo_blocked">USB-C adapter/combined headset mic blocked</string>
+    <string name="diagnostics_log_pure_usb_blocked">Standalone USB microphone blocked (full blocking enabled)</string>
+    <string name="diagnostics_log_bt_classic_blocked">Classic Bluetooth headset mic blocked (SCO/A2DP)</string>
+    <string name="diagnostics_log_bt_le_blocked">Bluetooth LE Audio headset mic blocked</string>
+</resources>

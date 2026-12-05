@@ -59,7 +59,7 @@
                         android:id="@+id/tvDiagStatusTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="正在探测系统框架…"
+                        android:text="@string/diagnostics_ping_title"
                         android:textColor="@color/status_paused_fg"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -110,7 +110,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="有线/USB 拦截"
+                            android:text="@string/diagnostics_wired_usb_blocked"
                             android:textColor="@color/md_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -144,7 +144,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="蓝牙麦拦截"
+                            android:text="@string/diagnostics_bt_blocked"
                             android:textColor="@color/md_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -178,7 +178,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="降级 / 防降质"
+                            android:text="@string/diagnostics_downgrade_quality"
                             android:textColor="@color/md_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -218,7 +218,7 @@
                 style="@style/Widget.ForceMic.SectionLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="系统挂载点与运行状态" />
+                android:text="@string/diagnostics_mounts_title" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.ForceMic.Card"
@@ -238,7 +238,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="4dp"
-                        android:text="等待框架响应…"
+                        android:text="@string/diagnostics_wait_framework"
                         android:textColor="@color/md_text_primary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -249,7 +249,7 @@
                 style="@style/Widget.ForceMic.SectionLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="实时拦截与运行日志" />
+                android:text="@string/diagnostics_logs_title" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -267,7 +267,7 @@
                     android:lineSpacingExtra="4dp"
                     android:minHeight="140dp"
                     android:padding="16dp"
-                    android:text="暂无日志记录"
+                    android:text="@string/diagnostics_no_logs"
                     android:textColor="@color/log_surface_fg"
                     android:textIsSelectable="true"
                     android:textSize="11sp" />

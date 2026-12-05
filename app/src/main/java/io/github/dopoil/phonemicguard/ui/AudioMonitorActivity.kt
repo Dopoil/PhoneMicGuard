@@ -46,7 +46,7 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
         if (granted) {
             pendingMicAction?.invoke()
         } else {
-            Toast.makeText(this, "需要麦克风权限才能运行收音实测（不影响核心功能）", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.monitor_mic_permission, Toast.LENGTH_LONG).show()
         }
         pendingMicAction = null
     }
@@ -87,19 +87,19 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
             if (micTester.isMonitoring) {
                 micTester.stopMonitor()
             } else {
-                ensureMicPermissionThen { micTester.startMonitor(this) }
+                ensureMicPermissionThen { micTester.startMonitor(this, this@AudioMonitorActivity) }
             }
         }
 
         binding.btnRecordPlayback.setOnClickListener {
-            ensureMicPermissionThen { micTester.recordAndPlayback3s(this) }
+            ensureMicPermissionThen { micTester.recordAndPlayback3s(this, this@AudioMonitorActivity) }
         }
 
         binding.btnRefreshDevices.setOnClickListener {
             config = UiPrefsStore.load(this)
             refreshDevices()
             ModuleStatus.querySystemServerStatus(this)
-            Toast.makeText(this, "设备与蓝牙规格已刷新", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.monitor_devices_refreshed, Toast.LENGTH_SHORT).show()
         }
 
         registerStatusReceiver()
@@ -157,30 +157,30 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
     private fun renderBluetoothCodecCard() {
         val status = BluetoothCodecResolver.resolve(this, latestBtSnapshot)
         if (!status.connected) {
-            binding.tvBtCodecDeviceName.text = "蓝牙音频规格（未连接）"
-            binding.tvBtCodecSub.text = "连接蓝牙耳机后可实时查看编码、采样率与位深"
-            binding.tvBtLinkModePill.text = "未连接"
+            binding.tvBtCodecDeviceName.text = getString(R.string.monitor_bt_spec_disconnected)
+            binding.tvBtCodecSub.text = getString(R.string.monitor_bt_spec_desc)
+            binding.tvBtLinkModePill.text = getString(R.string.state_not_connected)
             binding.tvBtLinkModePill.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(this, R.color.md_surface_subtle)
             )
             binding.tvBtLinkModePill.setTextColor(ContextCompat.getColor(this, R.color.md_text_secondary))
             binding.tvBtMetricCodec.text = "--"
-            binding.tvBtMetricBitrate.text = "编码格式"
+            binding.tvBtMetricBitrate.text = getString(R.string.monitor_codec_format)
             binding.tvBtMetricRate.text = "--"
             binding.tvBtMetricBits.text = "--"
-            binding.tvBtMetricChannel.text = "位深"
+            binding.tvBtMetricChannel.text = getString(R.string.monitor_channel_mode)
             return
         }
 
         binding.tvBtCodecDeviceName.text = status.deviceName
         binding.tvBtCodecSub.text = if (config.enabled && config.blockBluetoothMic) {
             if (config.blockBluetoothScoKeepA2dp) {
-                "蓝牙麦已屏蔽 · 游戏防降音质模式运行中"
+                getString(R.string.monitor_bt_blocked_stereo)
             } else {
-                "蓝牙麦已屏蔽 · 手机内置麦负责收音"
+                getString(R.string.monitor_bt_blocked_phone_mic)
             }
         } else {
-            "蓝牙麦未屏蔽（默认保留蓝牙麦克风）"
+            getString(R.string.monitor_bt_unblocked)
         }
 
         binding.tvBtLinkModePill.text = status.linkModeLabel
@@ -194,16 +194,16 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
 
         binding.tvBtMetricCodec.text = status.codecLabel
         binding.tvBtMetricBitrate.text = if (status.bitrateLabel.isNotEmpty()) {
-            "编码 · ${status.bitrateLabel}"
+            getString(R.string.monitor_codec_bitrate, status.bitrateLabel)
         } else {
-            "编码格式"
+            getString(R.string.monitor_codec_format)
         }
         binding.tvBtMetricRate.text = status.sampleRateLabel
         binding.tvBtMetricBits.text = status.bitDepthLabel
         binding.tvBtMetricChannel.text = if (status.channelLabel.isNotEmpty()) {
-            "位深 · ${status.channelLabel}"
+            getString(R.string.monitor_channel_label, status.channelLabel)
         } else {
-            "位深"
+            getString(R.string.monitor_channel_mode)
         }
     }
 
@@ -217,7 +217,9 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
 
         if (devices.isEmpty()) {
             val row = ItemAudioDeviceBinding.inflate(inflater, container, false)
-            row.tvDeviceName.text = if (isInput) "未检测到输入设备" else "未检测到输出设备"
+            row.tvDeviceName.text = getString(
+                if (isInput) R.string.monitor_no_input_device else R.string.monitor_no_output_device
+            )
             row.tvDeviceMeta.visibility = View.GONE
             row.tvDeviceTag.visibility = View.GONE
             container.addView(row.root)
@@ -283,9 +285,9 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
 
         return when {
             dev.type == AudioDeviceInfo.TYPE_BUILTIN_MIC -> DeviceUiSpec(
-                friendlyName = "手机内置麦克风",
-                meta = meta.ifEmpty { "主麦克风 / 副麦克风" },
-                tagText = "内置麦",
+                friendlyName = getString(R.string.monitor_phone_builtin_mic),
+                meta = meta.ifEmpty { getString(R.string.monitor_main_secondary_mic) },
+                tagText = getString(R.string.monitor_tag_builtin_mic),
                 iconRes = R.drawable.ic_mic,
                 bgRes = R.color.status_ok_bg,
                 fgRes = R.color.status_ok_fg
@@ -293,20 +295,20 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
 
             AudioDeviceConstants.isBluetoothPublicType(dev.type) -> {
                 val btName = when (dev.type) {
-                    AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "蓝牙通话耳机"
-                    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "蓝牙媒体耳机"
-                    26 -> "蓝牙 LE Audio 耳机"
-                    27 -> "蓝牙 LE Audio 扬声器"
-                    else -> "蓝牙音频设备"
+                    AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> getString(R.string.monitor_bt_call_headset)
+                    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> getString(R.string.monitor_bt_media_headset)
+                    26 -> getString(R.string.monitor_bt_le_headset)
+                    27 -> getString(R.string.monitor_bt_le_speaker)
+                    else -> getString(R.string.monitor_bt_audio_device)
                 }
                 val btBlockActive = isInput && config.enabled && config.blockBluetoothMic
                 DeviceUiSpec(
                     friendlyName = btName,
                     meta = meta,
                     tagText = when {
-                        !isInput -> "蓝牙放音"
-                        btBlockActive -> "蓝牙麦在线"
-                        else -> "蓝牙保留"
+                        !isInput -> getString(R.string.monitor_bt_playback)
+                        btBlockActive -> getString(R.string.monitor_bt_mic_online)
+                        else -> getString(R.string.monitor_bt_retained)
                     },
                     iconRes = R.drawable.ic_bluetooth,
                     bgRes = if (btBlockActive) R.color.status_warn_bg else R.color.status_bt_bg,
@@ -315,81 +317,87 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
             }
 
             dev.type == AudioDeviceInfo.TYPE_WIRED_HEADSET -> DeviceUiSpec(
-                friendlyName = if (isInput) "3.5mm 耳机麦克风" else "3.5mm 有线耳机",
+                friendlyName = getString(
+                    if (isInput) R.string.monitor_wired_headset_mic else R.string.monitor_wired_headphones
+                ),
                 meta = meta,
-                tagText = if (isInput) "有线麦在线" else "有线放音",
+                tagText = getString(if (isInput) R.string.monitor_wired_mic_online else R.string.monitor_wired_playback),
                 iconRes = R.drawable.ic_headphones,
                 bgRes = if (isInput) R.color.status_warn_bg else R.color.status_ok_bg,
                 fgRes = if (isInput) R.color.status_warn_fg else R.color.status_ok_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> DeviceUiSpec(
-                friendlyName = "3.5mm 无麦耳机",
+                friendlyName = getString(R.string.monitor_wired_headphones_no_mic),
                 meta = meta,
-                tagText = "有线放音",
+                tagText = getString(R.string.monitor_wired_playback),
                 iconRes = R.drawable.ic_headphones,
                 bgRes = R.color.status_ok_bg,
                 fgRes = R.color.status_ok_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_USB_HEADSET -> DeviceUiSpec(
-                friendlyName = if (isInput) "Type-C 数字耳机麦" else "Type-C 数字耳机",
+                friendlyName = getString(
+                    if (isInput) R.string.monitor_usb_digital_mic else R.string.monitor_usb_digital_headphones
+                ),
                 meta = meta,
-                tagText = if (isInput) "USB麦在线" else "Type-C放音",
+                tagText = getString(if (isInput) R.string.monitor_usb_mic_online else R.string.monitor_typec_playback),
                 iconRes = R.drawable.ic_usb,
                 bgRes = if (isInput) R.color.status_warn_bg else R.color.status_ok_bg,
                 fgRes = if (isInput) R.color.status_warn_fg else R.color.status_ok_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_USB_DEVICE || dev.type == AudioDeviceInfo.TYPE_USB_ACCESSORY -> DeviceUiSpec(
-                friendlyName = if (isInput) "USB 外置麦克风 / 声卡" else "Type-C / USB 音频输出",
+                friendlyName = getString(
+                    if (isInput) R.string.monitor_usb_external_mic else R.string.monitor_usb_audio_output
+                ),
                 meta = meta,
-                tagText = if (isInput) "USB输入" else "USB放音",
+                tagText = getString(if (isInput) R.string.monitor_usb_input else R.string.monitor_usb_playback),
                 iconRes = R.drawable.ic_usb,
                 bgRes = if (isInput) R.color.status_paused_bg else R.color.status_ok_bg,
                 fgRes = if (isInput) R.color.status_paused_fg else R.color.status_ok_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> DeviceUiSpec(
-                friendlyName = "手机扬声器",
+                friendlyName = getString(R.string.monitor_phone_speaker),
                 meta = meta,
-                tagText = "内置放音",
+                tagText = getString(R.string.monitor_builtin_playback),
                 iconRes = R.drawable.ic_graphic_eq,
                 bgRes = R.color.status_paused_bg,
                 fgRes = R.color.status_paused_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> DeviceUiSpec(
-                friendlyName = "手机听筒",
+                friendlyName = getString(R.string.monitor_phone_earpiece),
                 meta = meta,
-                tagText = "内置听筒",
+                tagText = getString(R.string.monitor_builtin_earpiece),
                 iconRes = R.drawable.ic_graphic_eq,
                 bgRes = R.color.status_paused_bg,
                 fgRes = R.color.status_paused_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_TELEPHONY -> DeviceUiSpec(
-                friendlyName = "通话基带通道",
+                friendlyName = getString(R.string.monitor_telephony_channel),
                 meta = meta,
-                tagText = "系统通道",
+                tagText = getString(R.string.monitor_system_channel),
                 iconRes = R.drawable.ic_mic,
                 bgRes = R.color.status_paused_bg,
                 fgRes = R.color.status_paused_fg
             )
 
             dev.type == AudioDeviceInfo.TYPE_REMOTE_SUBMIX -> DeviceUiSpec(
-                friendlyName = "系统内录通道",
+                friendlyName = getString(R.string.monitor_system_loopback),
                 meta = meta,
-                tagText = "系统通道",
+                tagText = getString(R.string.monitor_system_channel),
                 iconRes = R.drawable.ic_graphic_eq,
                 bgRes = R.color.status_paused_bg,
                 fgRes = R.color.status_paused_fg
             )
 
             else -> DeviceUiSpec(
-                friendlyName = "其他音频设备 (type=${dev.type})",
+                friendlyName = getString(R.string.monitor_other_device, dev.type),
                 meta = meta,
-                tagText = if (isInput) "输入" else "输出",
+                tagText = getString(if (isInput) R.string.monitor_input else R.string.monitor_output),
                 iconRes = R.drawable.ic_mic,
                 bgRes = R.color.status_paused_bg,
                 fgRes = R.color.status_paused_fg
@@ -404,16 +412,19 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
         if (routedDevice != null) {
             val (pillText, bgRes, fgRes) = when {
                 routedDevice.type == AudioDeviceInfo.TYPE_BUILTIN_MIC ->
-                    Triple("手机内置麦克风", R.color.status_ok_bg, R.color.status_ok_fg)
+                    Triple(getString(R.string.monitor_route_phone_mic), R.color.status_ok_bg, R.color.status_ok_fg)
                 AudioDeviceConstants.isBluetoothPublicType(routedDevice.type) ->
-                    Triple("蓝牙耳机麦克风", R.color.status_bt_bg, R.color.status_bt_fg)
+                    Triple(getString(R.string.monitor_route_bt_mic), R.color.status_bt_bg, R.color.status_bt_fg)
                 else ->
-                    Triple("外接有线/USB 麦", R.color.status_warn_bg, R.color.status_warn_fg)
+                    Triple(getString(R.string.monitor_route_external_mic), R.color.status_warn_bg, R.color.status_warn_fg)
             }
             binding.tvRoutedPill.text = pillText
             binding.tvRoutedPill.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, bgRes))
             binding.tvRoutedPill.setTextColor(ContextCompat.getColor(this, fgRes))
-            binding.tvRoutedDetail.text = "实际路由硬件：${AudioDeviceFormatter.describeDevice(routedDevice)}"
+            binding.tvRoutedDetail.text = getString(
+                R.string.monitor_routed_hardware,
+                AudioDeviceFormatter.describeDevice(this, routedDevice)
+            )
         }
     }
 
@@ -430,7 +441,7 @@ class AudioMonitorActivity : AppCompatActivity(), MicTester.Listener {
                 ContextCompat.getColor(this, R.color.md_surface_subtle)
             )
             binding.tvRoutedPill.setTextColor(ContextCompat.getColor(this, R.color.md_text_secondary))
-            binding.tvRoutedDetail.text = "实际路由硬件：开始监测或录音后自动识别"
+            binding.tvRoutedDetail.text = getString(R.string.monitor_routed_waiting)
         }
     }
 

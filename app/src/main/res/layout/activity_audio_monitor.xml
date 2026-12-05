@@ -87,7 +87,7 @@
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="蓝牙音频规格"
+                                android:text="@string/monitor_bt_test_title"
                                 android:textColor="@color/md_text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -97,7 +97,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="实时采样率、位深与传输编码"
+                                android:text="@string/monitor_bt_test_subtitle"
                                 android:textColor="@color/md_text_secondary"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -110,7 +110,7 @@
                             android:backgroundTint="@color/status_bt_bg"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
-                            android:text="未连接"
+                            android:text="@string/state_not_connected"
                             android:textColor="@color/status_bt_fg"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -151,7 +151,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="编码格式"
+                                android:text="@string/monitor_codec_format"
                                 android:textColor="@color/md_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -181,7 +181,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="采样率"
+                                android:text="@string/monitor_sample_rate"
                                 android:textColor="@color/md_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -212,7 +212,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="位深"
+                                android:text="@string/monitor_channel_mode"
                                 android:textColor="@color/md_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -243,7 +243,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="轻敲收音实测"
+                            android:text="@string/monitor_tap_test_title"
                             android:textColor="@color/md_text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -290,7 +290,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:gravity="center"
-                        android:text="实际路由硬件：开始监测或录音后自动识别"
+                        android:text="@string/monitor_routed_waiting"
                         android:textColor="@color/md_text_secondary"
                         android:textSize="12sp" />
 
@@ -355,7 +355,7 @@
                     android:layout_height="34dp"
                     android:minWidth="0dp"
                     android:paddingHorizontal="10dp"
-                    android:text="刷新列表"
+                    android:text="@string/monitor_refresh_devices"
                     android:textSize="12sp"
                     app:icon="@drawable/ic_refresh"
                     app:iconSize="16dp" />

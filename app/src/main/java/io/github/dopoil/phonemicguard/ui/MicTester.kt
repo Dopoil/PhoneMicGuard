@@ -1,6 +1,7 @@
 package io.github.dopoil.phonemicguard.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -10,6 +11,7 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
+import io.github.dopoil.phonemicguard.R
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
@@ -39,7 +41,7 @@ class MicTester {
     val isRecordingClip: Boolean get() = recordingClip.get()
 
     @SuppressLint("MissingPermission")
-    fun startMonitor(listener: Listener) {
+    fun startMonitor(context: Context, listener: Listener) {
         if (recordingClip.get()) return
         if (!monitoring.compareAndSet(false, true)) return
 
@@ -64,7 +66,7 @@ class MicTester {
                 )
 
                 if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                    throw IllegalStateException("AudioRecord 初始化失败")
+                    throw IllegalStateException(context.getString(R.string.audio_recorder_init_failed))
                 }
 
                 val routingListener = AudioRouting.OnRoutingChangedListener { routing ->
@@ -109,7 +111,11 @@ class MicTester {
 
                 runCatching { recorder.removeOnRoutingChangedListener(routingListener) }
             } catch (t: Throwable) {
-                mainHandler.post { listener.onError("录音监测失败：${t.message ?: t.javaClass.simpleName}") }
+                val message = context.getString(
+                    R.string.monitor_mic_error,
+                    t.message ?: t.javaClass.simpleName
+                )
+                mainHandler.post { listener.onError(message) }
             } finally {
                 runCatching { recorder?.stop() }
                 runCatching { recorder?.release() }
@@ -124,13 +130,15 @@ class MicTester {
     }
 
     @SuppressLint("MissingPermission")
-    fun recordAndPlayback3s(listener: Listener) {
+    fun recordAndPlayback3s(context: Context, listener: Listener) {
         if (monitoring.get()) {
             stopMonitor()
         }
         if (!recordingClip.compareAndSet(false, true)) return
 
-        mainHandler.post { listener.onRecordPlaybackState("正在录音（3 秒）… 请轻敲手机底部麦克风", true) }
+        mainHandler.post {
+            listener.onRecordPlaybackState(context.getString(R.string.monitor_recording), true)
+        }
 
         thread(name = "MicTester-Clip", isDaemon = true) {
             var recorder: AudioRecord? = null
@@ -151,7 +159,7 @@ class MicTester {
                     minInBuf * 2
                 )
                 if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                    throw IllegalStateException("AudioRecord 初始化失败")
+                    throw IllegalStateException(context.getString(R.string.audio_recorder_init_failed))
                 }
 
                 val targetBytes = sampleRate * 2 * 3 // 3 seconds, 16-bit mono
@@ -179,9 +187,12 @@ class MicTester {
                 recorder = null
 
                 val audioBytes = pcmOut.toByteArray()
-                val routedLabel = AudioDeviceFormatter.describeDevice(capturedRouted)
+                val routedLabel = AudioDeviceFormatter.describeDevice(context, capturedRouted)
                 mainHandler.post {
-                    listener.onRecordPlaybackState("正在回放刚刚的录音（来源：$routedLabel）…", true)
+                    listener.onRecordPlaybackState(
+                        context.getString(R.string.monitor_playing_recording, routedLabel),
+                        true
+                    )
                 }
 
                 val minOutBuf = AudioTrack.getMinBufferSize(
@@ -221,12 +232,14 @@ class MicTester {
                 track = null
 
                 mainHandler.post {
-                    listener.onRecordPlaybackState("录 3 秒并回放", false)
+                    listener.onRecordPlaybackState(context.getString(R.string.monitor_record_playback), false)
                 }
             } catch (t: Throwable) {
                 mainHandler.post {
-                    listener.onError("录音回放失败：${t.message ?: t.javaClass.simpleName}")
-                    listener.onRecordPlaybackState("录 3 秒并回放", false)
+                    listener.onError(
+                        context.getString(R.string.monitor_record_error, t.message ?: t.javaClass.simpleName)
+                    )
+                    listener.onRecordPlaybackState(context.getString(R.string.monitor_record_playback), false)
                 }
             } finally {
                 runCatching { recorder?.stop() }
@@ -256,26 +269,26 @@ class MicTester {
 }
 
 object AudioDeviceFormatter {
-    fun describeDevice(dev: AudioDeviceInfo?): String {
-        if (dev == null) return "未知设备"
+    fun describeDevice(context: Context, dev: AudioDeviceInfo?): String {
+        if (dev == null) return context.getString(R.string.device_unknown)
         val typeName = when (dev.type) {
-            AudioDeviceInfo.TYPE_BUILTIN_MIC -> "手机内置麦克风 (BUILTIN_MIC)"
-            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "听筒 (EARPIECE)"
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "扬声器 (SPEAKER)"
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "3.5mm 有线带麦耳机 (WIRED_HEADSET)"
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "3.5mm 无麦耳机 (WIRED_HEADPHONES)"
-            AudioDeviceInfo.TYPE_USB_HEADSET -> "Type-C 数字耳机 (USB_HEADSET)"
-            AudioDeviceInfo.TYPE_USB_DEVICE -> "USB 音频设备 (USB_DEVICE)"
-            AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB 配件音频 (USB_ACCESSORY)"
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "蓝牙通话耳机 (BT_SCO)"
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "蓝牙媒体耳机 (BT_A2DP)"
-            AudioDeviceInfo.TYPE_HEARING_AID -> "蓝牙助听器 (HEARING_AID)"
-            26 -> "蓝牙 LE Audio 耳机 (BLE_HEADSET)"
-            27 -> "蓝牙 LE Audio 扬声器 (BLE_SPEAKER)"
-            30 -> "蓝牙 LE Audio 广播 (BLE_BROADCAST)"
-            AudioDeviceInfo.TYPE_TELEPHONY -> "通话基带 (TELEPHONY)"
-            AudioDeviceInfo.TYPE_REMOTE_SUBMIX -> "系统内录 (REMOTE_SUBMIX)"
-            else -> "其他类型 (type=${dev.type})"
+            AudioDeviceInfo.TYPE_BUILTIN_MIC -> context.getString(R.string.device_builtin_mic)
+            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> context.getString(R.string.device_earpiece)
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.device_speaker)
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> context.getString(R.string.device_wired_headset)
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> context.getString(R.string.device_wired_headphones)
+            AudioDeviceInfo.TYPE_USB_HEADSET -> context.getString(R.string.device_usb_headset)
+            AudioDeviceInfo.TYPE_USB_DEVICE -> context.getString(R.string.device_usb_audio)
+            AudioDeviceInfo.TYPE_USB_ACCESSORY -> context.getString(R.string.device_usb_accessory)
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> context.getString(R.string.device_bt_sco)
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> context.getString(R.string.device_bt_a2dp)
+            AudioDeviceInfo.TYPE_HEARING_AID -> context.getString(R.string.device_hearing_aid)
+            26 -> context.getString(R.string.device_ble_headset)
+            27 -> context.getString(R.string.device_ble_speaker)
+            30 -> context.getString(R.string.device_ble_broadcast)
+            AudioDeviceInfo.TYPE_TELEPHONY -> context.getString(R.string.device_telephony)
+            AudioDeviceInfo.TYPE_REMOTE_SUBMIX -> context.getString(R.string.device_remote_submix)
+            else -> context.getString(R.string.device_other_type, dev.type)
         }
         val product = dev.productName?.toString()?.trim().orEmpty()
         val addr = dev.address?.trim().orEmpty()

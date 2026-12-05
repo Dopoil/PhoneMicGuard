@@ -1,7 +1,6 @@
 package io.github.dopoil.phonemicguard.hook
 
 import android.bluetooth.BluetoothCodecConfig
-import android.bluetooth.BluetoothCodecStatus
 import android.os.Build
 import android.os.Bundle
 import java.util.Locale
@@ -75,11 +74,7 @@ data class BluetoothCodecSnapshot(
             transportLabel: String = "A2DP"
         ): BluetoothCodecSnapshot? {
             if (status == null) return null
-            val configObj = if (status is BluetoothCodecStatus) {
-                status.codecConfig
-            } else {
-                ReflectUtil.callNoArg(status, "getCodecConfig")
-            } ?: return null
+            val configObj = ReflectUtil.callNoArg(status, "getCodecConfig") ?: return null
 
             val codecType = (ReflectUtil.callNoArg(configObj, "getCodecType") as? Int) ?: -1
             val sampleMask = (ReflectUtil.callNoArg(configObj, "getSampleRate") as? Int) ?: 0

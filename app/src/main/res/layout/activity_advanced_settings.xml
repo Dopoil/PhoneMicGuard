@@ -42,7 +42,7 @@
                 style="@style/Widget.ForceMic.SectionLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="免 Root / LSPatch 单应用兼容" />
+                android:text="@string/settings_app_fallback_section" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.ForceMic.Card"
@@ -152,7 +152,7 @@
                 style="@style/Widget.ForceMic.SectionLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="开发者调试" />
+                android:text="@string/settings_developer_section" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.ForceMic.Card"
@@ -207,7 +207,7 @@
                 style="@style/Widget.ForceMic.SectionLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="启用与使用指引" />
+                android:text="@string/settings_guide_section" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.ForceMic.Card"

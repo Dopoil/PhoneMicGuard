@@ -164,7 +164,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="5dp"
-                                    android:text="有线耳机"
+                                    android:text="@string/home_wired_title"
                                     android:textColor="@color/md_text_secondary"
                                     android:textSize="11sp"
                                     android:textStyle="bold" />
@@ -177,7 +177,7 @@
                                 android:layout_marginTop="5dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="未连接"
+                                android:text="@string/state_not_connected"
                                 android:textColor="@color/md_text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -189,7 +189,7 @@
                                 android:layout_marginTop="2dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="3.5mm / Type-C 待接入"
+                                android:text="@string/wired_pending"
                                 android:textColor="@color/md_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -226,7 +226,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="5dp"
-                                    android:text="蓝牙无线"
+                                    android:text="@string/home_bt_title"
                                     android:textColor="@color/md_text_secondary"
                                     android:textSize="11sp"
                                     android:textStyle="bold" />
@@ -239,7 +239,7 @@
                                 android:layout_marginTop="5dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="未连接"
+                                android:text="@string/state_not_connected"
                                 android:textColor="@color/md_text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -251,7 +251,7 @@
                                 android:layout_marginTop="2dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="当前默认不屏蔽蓝牙麦"
+                                android:text="@string/bt_default_unblocked"
                                 android:textColor="@color/md_text_secondary"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -263,7 +263,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:alpha="0.88"
-                        android:text="点击状态卡片查看实测与框架详情"
+                        android:text="@string/home_status_hint"
                         android:textColor="@color/status_ok_fg"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -547,7 +547,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="蓝牙耳机"
+                                android:text="@string/home_bt_device"
                                 android:textColor="@color/status_bt_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -560,7 +560,7 @@
                                 android:backgroundTint="@color/md_surface_card"
                                 android:paddingHorizontal="8dp"
                                 android:paddingVertical="3dp"
-                                android:text="A2DP 媒体"
+                                android:text="@string/home_a2dp_media"
                                 android:textColor="@color/status_bt_fg"
                                 android:textSize="10.5sp"
                                 android:textStyle="bold" />
@@ -580,7 +580,7 @@
                                 android:backgroundTint="@color/md_surface_card"
                                 android:paddingHorizontal="9dp"
                                 android:paddingVertical="4dp"
-                                android:text="编码 --"
+                                android:text="@string/home_codec_placeholder"
                                 android:textColor="@color/md_text_primary"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -594,7 +594,7 @@
                                 android:backgroundTint="@color/md_surface_card"
                                 android:paddingHorizontal="9dp"
                                 android:paddingVertical="4dp"
-                                android:text="-- kHz"
+                                android:text="@string/home_rate_placeholder"
                                 android:textColor="@color/md_text_primary"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -608,7 +608,7 @@
                                 android:backgroundTint="@color/md_surface_card"
                                 android:paddingHorizontal="9dp"
                                 android:paddingVertical="4dp"
-                                android:text="-- bit"
+                                android:text="@string/home_bits_placeholder"
                                 android:textColor="@color/md_text_primary"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />

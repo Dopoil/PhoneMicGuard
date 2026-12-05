@@ -5,6 +5,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.os.Build
+import io.github.dopoil.phonemicguard.R
 import io.github.dopoil.phonemicguard.hook.AudioDeviceConstants
 import io.github.dopoil.phonemicguard.hook.BluetoothCodecSnapshot
 
@@ -49,13 +50,13 @@ object BluetoothCodecResolver {
         if (!isConnected) {
             return BluetoothUiStatus(
                 connected = false,
-                deviceName = "未连接蓝牙音频设备",
+                deviceName = context.getString(R.string.monitor_bt_no_device),
                 codecLabel = "--",
                 sampleRateLabel = "--",
                 bitDepthLabel = "--",
                 channelLabel = "",
                 bitrateLabel = "",
-                linkModeLabel = "未连接",
+                linkModeLabel = context.getString(R.string.state_not_connected),
                 isScoActive = false,
                 compactCodecLine = ""
             )
@@ -63,16 +64,16 @@ object BluetoothCodecResolver {
 
         val scoOn = isScoLinkActive(am)
         val linkMode = when {
-            scoOn -> "SCO 通话 (低音质)"
+            scoOn -> context.getString(R.string.monitor_sco_low_quality)
             bleOut != null || snapshot?.transportLabel == "LE Audio" -> "LE Audio"
-            a2dpOut != null || snapshot?.transportLabel == "A2DP" -> "A2DP 媒体"
-            else -> "蓝牙音频"
+            a2dpOut != null || snapshot?.transportLabel == "A2DP" -> context.getString(R.string.monitor_a2dp_media)
+            else -> context.getString(R.string.monitor_bt_audio)
         }
 
         val devName = snapshot?.deviceName?.takeIf { it.isNotBlank() }
             ?: activeOut?.productName?.toString()?.trim()?.takeIf { it.isNotBlank() }
             ?: btIn?.productName?.toString()?.trim()?.takeIf { it.isNotBlank() }
-            ?: "蓝牙耳机"
+            ?: context.getString(R.string.monitor_bt_headset)
 
         val codecLabel = when {
             scoOn -> "CVSD / mSBC"
@@ -101,13 +102,18 @@ object BluetoothCodecResolver {
         val bitLabel = if (bits > 0) "${bits}-bit" else "--"
 
         val chLabel = when {
-            scoOn -> "单声道"
+            scoOn -> context.getString(R.string.monitor_mono)
+            snapshot?.channelMode == "立体声" -> context.getString(R.string.monitor_stereo)
+            snapshot?.channelMode == "单声道" -> context.getString(R.string.monitor_mono)
             !snapshot?.channelMode.isNullOrBlank() -> snapshot!!.channelMode
-            activeOut != null && activeOut.channelCounts.any { it >= 2 } -> "立体声"
+            activeOut != null && activeOut.channelCounts.any { it >= 2 } -> context.getString(R.string.monitor_stereo)
             else -> ""
         }
 
-        val bitrateLabel = if (scoOn) "" else snapshot?.bitrateHint.orEmpty()
+        val bitrateLabel = if (scoOn) "" else when (snapshot?.bitrateHint) {
+            "自适应" -> context.getString(R.string.monitor_adaptive)
+            else -> snapshot?.bitrateHint.orEmpty()
+        }
 
         val compactParts = buildList {
             if (codecLabel != "--") {
