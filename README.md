@@ -21,7 +21,7 @@
 - **绝不卡死状态机**：始终放行 `DEVICE_STATE_UNAVAILABLE` 下线事件，避免中途切换开关或拔出耳机后出现耳机图标卡死或外放无声。
 
 ### 2. 可选：两档蓝牙耳机麦克风控制（默认关闭）
-- **档位 1 — 屏蔽蓝牙耳机麦克风**：同时拦截经典蓝牙（`DEVICE_IN_BLUETOOTH_SCO_HEADSET` / `A2DP`）与 LE Audio（`DEVICE_IN_BLE_HEADSET`）输入上线，并将 `AudioSystem.setForceUse(FOR_RECORD, FORCE_BT_SCO)` 重置为 `FORCE_NONE`，保留蓝牙放音的同时强制使用手机内置麦收音。
+- **档位 1 — 屏蔽蓝牙耳机麦克风**：同时拦截经典蓝牙（`DEVICE_IN_BLUETOOTH_SCO_HEADSET` / `A2DP`）与 LE Audio（`DEVICE_IN_BLE_HEADSET`）输入上线，并将 `AudioSystem.setForceUse(FOR_RECORD, FORCE_BT_SCO)` 重置为 `FORCE_NONE`，在完整保留 `BtHelper` 通话链路与蓝牙耳机听音的同时，全场景（含普通电话、微信/QQ、游戏、录音）强制使用手机内置麦收音。另内置默认关闭的**「蜂窝通话兼容模式」**，仅在个别机型普通电话出现无声、单通或回声时按需开启，通话期间临时恢复蓝牙麦，挂断后立即切回屏蔽。
 - **档位 2 — 游戏防降音质模式（强保 A2DP 立体声）**：通过 `AudioSystem.setPhoneState` 实时感知通话状态，在**非蜂窝通话（非 `MODE_IN_CALL` / `MODE_RINGTONE`）**场景下阻止切入低音质单声道 SCO（拦截 `FOR_COMMUNICATION -> FORCE_BT_SCO`、`AudioDeviceBroker.startBluetoothSco*` 与 `setCommunicationDevice(TYPE_BLUETOOTH_SCO)`），让游戏音效始终保持 A2DP 立体声；蜂窝来电自动放行。
 
 ### 3. 零权限实时蓝牙编码规格监测

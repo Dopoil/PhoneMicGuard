@@ -145,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         binding.switchUsbHeadset.isChecked = config.blockUsbHeadsetMic
         binding.switchPureUsbMic.isChecked = config.blockPureUsbMic
         binding.switchBtMic.isChecked = config.blockBluetoothMic
+        binding.switchBtAllowInCall.isChecked = config.allowBluetoothMicInCellularCall
         binding.switchBtKeepA2dp.isChecked = config.blockBluetoothScoKeepA2dp
         binding.switchHotToggle.isChecked = config.hotToggleEnabled
         updateSwitchEnablement()
@@ -169,9 +170,12 @@ class MainActivity : AppCompatActivity() {
         binding.switchBtMic.isEnabled = master
         binding.rowBtMic.alpha = if (master) 1f else 0.48f
 
-        val keepA2dpEnabled = master && config.blockBluetoothMic
-        binding.switchBtKeepA2dp.isEnabled = keepA2dpEnabled
-        binding.rowBtKeepA2dp.alpha = if (keepA2dpEnabled) 1f else 0.45f
+        val btSubEnabled = master && config.blockBluetoothMic
+        binding.switchBtAllowInCall.isEnabled = btSubEnabled
+        binding.rowBtAllowInCall.alpha = if (btSubEnabled) 1f else 0.45f
+
+        binding.switchBtKeepA2dp.isEnabled = btSubEnabled
+        binding.rowBtKeepA2dp.alpha = if (btSubEnabled) 1f else 0.45f
 
         binding.switchHotToggle.isEnabled = master
         binding.rowHotToggle.alpha = if (master) 1f else 0.48f
@@ -188,6 +192,7 @@ class MainActivity : AppCompatActivity() {
                     blockPureUsbMic = binding.switchPureUsbMic.isChecked,
                     blockBluetoothMic = binding.switchBtMic.isChecked,
                     blockBluetoothScoKeepA2dp = binding.switchBtKeepA2dp.isChecked,
+                    allowBluetoothMicInCellularCall = binding.switchBtAllowInCall.isChecked,
                     hotToggleEnabled = binding.switchHotToggle.isChecked
                 )
                 updateSwitchEnablement()
@@ -213,6 +218,7 @@ class MainActivity : AppCompatActivity() {
         binding.switchUsbHeadset.setOnCheckedChangeListener { _, _ -> persistAndSync() }
         binding.switchPureUsbMic.setOnCheckedChangeListener { _, _ -> persistAndSync() }
         binding.switchBtMic.setOnCheckedChangeListener { _, _ -> persistAndSync() }
+        binding.switchBtAllowInCall.setOnCheckedChangeListener { _, _ -> persistAndSync() }
         binding.switchBtKeepA2dp.setOnCheckedChangeListener { _, _ -> persistAndSync() }
         binding.switchHotToggle.setOnCheckedChangeListener { _, _ -> persistAndSync() }
 
@@ -230,6 +236,9 @@ class MainActivity : AppCompatActivity() {
         }
         binding.rowBtMic.setOnClickListener {
             if (binding.switchBtMic.isEnabled) binding.switchBtMic.toggle()
+        }
+        binding.rowBtAllowInCall.setOnClickListener {
+            if (binding.switchBtAllowInCall.isEnabled) binding.switchBtAllowInCall.toggle()
         }
         binding.rowBtKeepA2dp.setOnClickListener {
             if (binding.switchBtKeepA2dp.isEnabled) binding.switchBtKeepA2dp.toggle()

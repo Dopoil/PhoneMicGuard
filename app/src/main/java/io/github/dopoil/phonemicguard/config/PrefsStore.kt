@@ -61,6 +61,7 @@ object UiPrefsStore {
             blockPureUsbMic = prefs.getBoolean(ModuleConfig.KEY_BLOCK_PURE_USB_MIC, false),
             blockBluetoothMic = prefs.getBoolean(ModuleConfig.KEY_BLOCK_BT_MIC, false),
             blockBluetoothScoKeepA2dp = prefs.getBoolean(ModuleConfig.KEY_BLOCK_BT_SCO_KEEP_A2DP, false),
+            allowBluetoothMicInCellularCall = prefs.getBoolean(ModuleConfig.KEY_ALLOW_BT_MIC_IN_CALL, false),
             hotToggleEnabled = prefs.getBoolean(ModuleConfig.KEY_HOT_TOGGLE, true),
             appFallbackEnabled = prefs.getBoolean(ModuleConfig.KEY_APP_FALLBACK, true),
             appFallbackFilterDeviceList = prefs.getBoolean(ModuleConfig.KEY_APP_FALLBACK_FILTER_LIST, true),
@@ -77,6 +78,7 @@ object UiPrefsStore {
             .putBoolean(ModuleConfig.KEY_BLOCK_PURE_USB_MIC, config.blockPureUsbMic)
             .putBoolean(ModuleConfig.KEY_BLOCK_BT_MIC, config.blockBluetoothMic)
             .putBoolean(ModuleConfig.KEY_BLOCK_BT_SCO_KEEP_A2DP, config.blockBluetoothScoKeepA2dp)
+            .putBoolean(ModuleConfig.KEY_ALLOW_BT_MIC_IN_CALL, config.allowBluetoothMicInCellularCall)
             .putBoolean(ModuleConfig.KEY_HOT_TOGGLE, config.hotToggleEnabled)
             .putBoolean(ModuleConfig.KEY_APP_FALLBACK, config.appFallbackEnabled)
             .putBoolean(ModuleConfig.KEY_APP_FALLBACK_FILTER_LIST, config.appFallbackFilterDeviceList)

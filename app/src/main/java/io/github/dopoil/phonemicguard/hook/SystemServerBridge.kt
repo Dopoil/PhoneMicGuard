@@ -110,7 +110,7 @@ object SystemServerBridge {
                             HookConfigStore.updateLiveConfig(newConfig)
                             val hotChanged = AudioSystemHook.reconcileHotToggle(newConfig)
                             HookDiagnostics.logInfo(
-                                "Config synced (enabled=${newConfig.enabled}, 3.5mm=${newConfig.block35mmMic}, usb=${newConfig.blockUsbHeadsetMic}, bt=${newConfig.blockBluetoothMic}, keepA2dp=${newConfig.blockBluetoothScoKeepA2dp}, hotApplied=$hotChanged)",
+                                "Config synced (enabled=${newConfig.enabled}, 3.5mm=${newConfig.block35mmMic}, usb=${newConfig.blockUsbHeadsetMic}, bt=${newConfig.blockBluetoothMic}, keepA2dp=${newConfig.blockBluetoothScoKeepA2dp}, allowBtInCall=${newConfig.allowBluetoothMicInCellularCall}, hotApplied=$hotChanged)",
                                 forceFrameworkLog = true
                             )
                             sendStatusReply(ctx)

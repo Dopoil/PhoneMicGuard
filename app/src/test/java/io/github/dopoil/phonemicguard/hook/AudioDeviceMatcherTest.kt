@@ -238,6 +238,82 @@ class AudioDeviceMatcherTest {
     }
 
     @Test
+    fun blockedReturnStatusPreservesBluetoothStateMachineAndAvoidsUsbBroadcast() {
+        val btScoIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_BLUETOOTH_SCO_HEADSET, "AA:BB", "BT")
+        val btA2dpIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_BLUETOOTH_A2DP, "AA:BB", "BT")
+        val btBleIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_BLE_HEADSET, "11:22", "LE Buds")
+        val wiredIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_WIRED_HEADSET, "", "h2w")
+        val usbHeadsetIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_USB_HEADSET, "card=1;device=0", "USB")
+        val usbDeviceIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_USB_DEVICE, "card=1;device=0", "DAC")
+
+        // Bluetooth inputs must return AUDIO_STATUS_OK so BtHelper does not clear mBluetoothHeadsetDevice
+        assertEquals(AudioDeviceConstants.AUDIO_STATUS_OK, AudioDeviceMatcher.blockedReturnStatusFor(btScoIn))
+        assertEquals(AudioDeviceConstants.AUDIO_STATUS_OK, AudioDeviceMatcher.blockedReturnStatusFor(btA2dpIn))
+        assertEquals(AudioDeviceConstants.AUDIO_STATUS_OK, AudioDeviceMatcher.blockedReturnStatusFor(btBleIn))
+
+        // Wired/USB inputs must return AUDIO_STATUS_ERROR so AudioDeviceInventory skips microphone=1 broadcast
+        assertEquals(AudioDeviceConstants.AUDIO_STATUS_ERROR, AudioDeviceMatcher.blockedReturnStatusFor(wiredIn))
+        assertEquals(AudioDeviceConstants.AUDIO_STATUS_ERROR, AudioDeviceMatcher.blockedReturnStatusFor(usbHeadsetIn))
+        assertEquals(AudioDeviceConstants.AUDIO_STATUS_ERROR, AudioDeviceMatcher.blockedReturnStatusFor(usbDeviceIn))
+    }
+
+    @Test
+    fun cellularCallGuardAllowsBluetoothMicWhileKeepingWiredAndUsbBlocked() {
+        assertFalse(ModuleConfig().allowBluetoothMicInCellularCall)
+        val btScoIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_BLUETOOTH_SCO_HEADSET, "AA:BB", "BT")
+        val btBleIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_BLE_HEADSET, "11:22", "LE Buds")
+        val wiredIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_WIRED_HEADSET, "", "h2w")
+        val usbIn = AudioDeviceMatcher.parseFromLegacyInt(AudioDeviceConstants.DEVICE_IN_USB_HEADSET, "card=1;device=0", "USB")
+
+        val defaultBtBlockCfg = ModuleConfig(
+            enabled = true,
+            block35mmMic = true,
+            blockUsbHeadsetMic = true,
+            blockBluetoothMic = true,
+            allowBluetoothMicInCellularCall = true
+        )
+
+        // During cellular call: BT inputs auto-allowed, wired/USB remain blocked
+        assertEquals(
+            FilterDecision.ALLOW_BT_CELLULAR_CALL,
+            AudioDeviceMatcher.evaluateInputConnection(btScoIn, defaultBtBlockCfg, UsbAudioCardRegistry, inCellularCall = true)
+        )
+        assertEquals(
+            FilterDecision.ALLOW_BT_CELLULAR_CALL,
+            AudioDeviceMatcher.evaluateInputConnection(btBleIn, defaultBtBlockCfg, UsbAudioCardRegistry, inCellularCall = true)
+        )
+        assertEquals(
+            FilterDecision.BLOCK_35MM,
+            AudioDeviceMatcher.evaluateInputConnection(wiredIn, defaultBtBlockCfg, UsbAudioCardRegistry, inCellularCall = true)
+        )
+        assertEquals(
+            FilterDecision.BLOCK_USB_HEADSET,
+            AudioDeviceMatcher.evaluateInputConnection(usbIn, defaultBtBlockCfg, UsbAudioCardRegistry, inCellularCall = true)
+        )
+
+        // After cellular call ends: BT inputs are blocked again
+        assertEquals(
+            FilterDecision.BLOCK_BT_SCO,
+            AudioDeviceMatcher.evaluateInputConnection(btScoIn, defaultBtBlockCfg, UsbAudioCardRegistry, inCellularCall = false)
+        )
+        assertEquals(
+            FilterDecision.BLOCK_BT_BLE,
+            AudioDeviceMatcher.evaluateInputConnection(btBleIn, defaultBtBlockCfg, UsbAudioCardRegistry, inCellularCall = false)
+        )
+
+        // When user explicitly disables cellular call guard: BT inputs stay blocked even during cellular call
+        val strictBtCfg = defaultBtBlockCfg.copy(allowBluetoothMicInCellularCall = false)
+        assertEquals(
+            FilterDecision.BLOCK_BT_SCO,
+            AudioDeviceMatcher.evaluateInputConnection(btScoIn, strictBtCfg, UsbAudioCardRegistry, inCellularCall = true)
+        )
+        assertEquals(
+            FilterDecision.BLOCK_BT_BLE,
+            AudioDeviceMatcher.evaluateInputConnection(btBleIn, strictBtCfg, UsbAudioCardRegistry, inCellularCall = true)
+        )
+    }
+
+    @Test
     fun extractAlsaCardKeyParsesStandardAndCustomFormats() {
         assertEquals("card=1", AudioDeviceConstants.extractAlsaCardKey("card=1;device=0"))
         assertEquals("card=12", AudioDeviceConstants.extractAlsaCardKey("CARD = 12;device=1"))

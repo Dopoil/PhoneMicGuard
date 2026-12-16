@@ -41,6 +41,10 @@ object AudioSystemHook {
         override fun initialValue(): Boolean = false
     }
 
+    private val reentryDepth = object : ThreadLocal<Int>() {
+        override fun initialValue(): Int = 0
+    }
+
     fun install(module: XposedInterface, classLoader: ClassLoader) {
         moduleRef = module
         val audioSystemClass = ReflectUtil.findClassOrNull("android.media.AudioSystem", classLoader)
@@ -63,16 +67,26 @@ object AudioSystemHook {
                             return@intercept chain.proceed()
                         }
 
-                        val shouldBlock = runCatching {
-                            evaluateAndTrack(method, chain.args.toTypedArray())
-                        }.onFailure { t ->
-                            HookDiagnostics.logError("AudioSystem.setDeviceConnectionState", t)
-                        }.getOrDefault(false)
+                        val depth = reentryDepth.get() ?: 0
+                        if (depth > 0) {
+                            return@intercept chain.proceed()
+                        }
 
-                        if (shouldBlock) {
-                            AudioDeviceConstants.AUDIO_STATUS_ERROR
-                        } else {
-                            chain.proceed()
+                        reentryDepth.set(depth + 1)
+                        try {
+                            val blockedReturnStatus = runCatching {
+                                evaluateAndTrack(method, chain.args.toTypedArray())
+                            }.onFailure { t ->
+                                HookDiagnostics.logError("AudioSystem.setDeviceConnectionState", t)
+                            }.getOrNull()
+
+                            if (blockedReturnStatus != null) {
+                                blockedReturnStatus
+                            } else {
+                                chain.proceed()
+                            }
+                        } finally {
+                            reentryDepth.set(depth)
                         }
                     }
                 hookedCount++
@@ -91,8 +105,13 @@ object AudioSystemHook {
         }
     }
 
-    private fun evaluateAndTrack(method: Method, args: Array<Any?>): Boolean {
-        val parsed = parseInvocation(args) ?: return false
+    /**
+     * Evaluates an AudioSystem.setDeviceConnectionState invocation.
+     * Returns null when the call should proceed normally, or a status code (AUDIO_STATUS_OK for
+     * Bluetooth inputs, AUDIO_STATUS_ERROR for wired/USB inputs) when intercepted.
+     */
+    private fun evaluateAndTrack(method: Method, args: Array<Any?>): Int? {
+        val parsed = parseInvocation(args) ?: return null
         val device = parsed.device
         val state = parsed.state
         val config = HookConfigStore.current()
@@ -110,16 +129,16 @@ object AudioSystemHook {
                     HookDiagnostics.logInfo("USB output OFF: ${device.summary()}", forceFrameworkLog = true)
                 }
             }
-            return false
+            return null
         }
 
         // 2. Passively observe Bluetooth outputs (A2DP / LE Audio) for codec telemetry — NEVER block outputs!
         if (device.isBluetooth && device.isOutput) {
             BluetoothAudioHook.onBluetoothOutputConnectionEvent(device, state, parsed.codecFormat)
-            return false
+            return null
         }
 
-        if (!device.isInput) return false
+        if (!device.isInput) return null
 
         val key = device.stableKey()
 
@@ -129,12 +148,18 @@ object AudioSystemHook {
             if (config.verboseLog) {
                 HookDiagnostics.logInfo("Input disconnect pass-through: ${device.summary()}", forceFrameworkLog = true)
             }
-            return false
+            return null
         }
 
-        if (state != AudioDeviceConstants.DEVICE_STATE_AVAILABLE) return false
+        if (state != AudioDeviceConstants.DEVICE_STATE_AVAILABLE) return null
 
-        val decision = AudioDeviceMatcher.evaluateInputConnection(device, config, UsbAudioCardRegistry)
+        val inCellularCall = BluetoothAudioHook.isInCellularCall()
+        val decision = AudioDeviceMatcher.evaluateInputConnection(
+            device = device,
+            config = config,
+            usbRegistry = UsbAudioCardRegistry,
+            inCellularCall = inCellularCall
+        )
 
         if (AudioDeviceMatcher.isTrackableManagedInput(device)) {
             trackedInputs[key] = TrackedInput(
@@ -148,28 +173,29 @@ object AudioSystemHook {
         }
 
         if (decision.shouldBlock) {
+            val returnStatus = AudioDeviceMatcher.blockedReturnStatusFor(device)
             if (device.isBluetooth) {
                 HookDiagnostics.incrementBtBlocked()
             } else {
                 HookDiagnostics.incrementBlocked()
             }
             HookDiagnostics.logInfo(
-                "BLOCKED ${device.summary()} -> ${decision.reason}",
+                "BLOCKED ${device.summary()} -> ${decision.reason} (ret=$returnStatus)",
                 forceFrameworkLog = true
             )
-            return true
+            return returnStatus
         } else {
             if (device.isBluetooth) {
                 HookDiagnostics.incrementBtAllowed()
             }
-            if (config.verboseLog) {
+            if (config.verboseLog || decision == FilterDecision.ALLOW_BT_CELLULAR_CALL) {
                 HookDiagnostics.logInfo(
                     "ALLOWED ${device.summary()} -> ${decision.reason}",
                     forceFrameworkLog = true
                 )
             }
         }
-        return false
+        return null
     }
 
     /**
@@ -178,30 +204,80 @@ object AudioSystemHook {
     fun reconcileHotToggle(newConfig: ModuleConfig): Int {
         if (!newConfig.hotToggleEnabled) return 0
         var changed = 0
+        val inCellularCall = BluetoothAudioHook.isInCellularCall()
 
         for (entry in trackedInputs.values) {
-            val decision = AudioDeviceMatcher.evaluateInputConnection(entry.device, newConfig, UsbAudioCardRegistry)
-            if (decision.shouldBlock && !entry.blockedByUs) {
-                if (replayOrigin(entry, AudioDeviceConstants.DEVICE_STATE_UNAVAILABLE)) {
-                    entry.blockedByUs = true
-                    changed++
-                    if (entry.device.isBluetooth) {
-                        HookDiagnostics.incrementBtBlocked()
-                    } else {
-                        HookDiagnostics.incrementBlocked()
+            synchronized(entry) {
+                val decision = AudioDeviceMatcher.evaluateInputConnection(
+                    device = entry.device,
+                    config = newConfig,
+                    usbRegistry = UsbAudioCardRegistry,
+                    inCellularCall = inCellularCall
+                )
+                if (decision.shouldBlock && !entry.blockedByUs) {
+                    if (replayOrigin(entry, AudioDeviceConstants.DEVICE_STATE_UNAVAILABLE)) {
+                        entry.blockedByUs = true
+                        changed++
+                        if (entry.device.isBluetooth) {
+                            HookDiagnostics.incrementBtBlocked()
+                        } else {
+                            HookDiagnostics.incrementBlocked()
+                        }
+                        HookDiagnostics.logInfo("Hot-toggle DISCONNECTED ${entry.device.summary()}", forceFrameworkLog = true)
                     }
-                    HookDiagnostics.logInfo("Hot-toggle DISCONNECTED ${entry.device.summary()}", forceFrameworkLog = true)
-                }
-            } else if (!decision.shouldBlock && entry.blockedByUs) {
-                if (replayOrigin(entry, AudioDeviceConstants.DEVICE_STATE_AVAILABLE)) {
-                    entry.blockedByUs = false
-                    changed++
-                    HookDiagnostics.logInfo("Hot-toggle RESTORED ${entry.device.summary()}", forceFrameworkLog = true)
+                } else if (!decision.shouldBlock && entry.blockedByUs) {
+                    if (replayOrigin(entry, AudioDeviceConstants.DEVICE_STATE_AVAILABLE)) {
+                        entry.blockedByUs = false
+                        changed++
+                        HookDiagnostics.logInfo("Hot-toggle RESTORED ${entry.device.summary()}", forceFrameworkLog = true)
+                    }
                 }
             }
         }
 
         BluetoothAudioHook.applyHotForceUseReset(newConfig)
+        return changed
+    }
+
+    /**
+     * Dynamically restores blocked Bluetooth inputs when entering a cellular call (MODE_IN_CALL /
+     * MODE_RINGTONE) and re-blocks them once the call ends. Runs regardless of hotToggleEnabled
+     * and never touches wired or USB inputs.
+     */
+    fun reconcileBluetoothForCallState(inCellularCall: Boolean): Int {
+        val config = HookConfigStore.current()
+        var changed = 0
+
+        for (entry in trackedInputs.values) {
+            if (!entry.device.isBluetooth) continue
+            synchronized(entry) {
+                val decision = AudioDeviceMatcher.evaluateInputConnection(
+                    device = entry.device,
+                    config = config,
+                    usbRegistry = UsbAudioCardRegistry,
+                    inCellularCall = inCellularCall
+                )
+                if (!decision.shouldBlock && entry.blockedByUs) {
+                    if (replayOrigin(entry, AudioDeviceConstants.DEVICE_STATE_AVAILABLE)) {
+                        entry.blockedByUs = false
+                        changed++
+                        HookDiagnostics.logInfo(
+                            "Call-guard RESTORED ${entry.device.summary()} (cellular call)",
+                            forceFrameworkLog = true
+                        )
+                    }
+                } else if (decision.shouldBlock && !entry.blockedByUs) {
+                    if (replayOrigin(entry, AudioDeviceConstants.DEVICE_STATE_UNAVAILABLE)) {
+                        entry.blockedByUs = true
+                        changed++
+                        HookDiagnostics.logInfo(
+                            "Call-guard RE-BLOCKED ${entry.device.summary()} (call ended)",
+                            forceFrameworkLog = true
+                        )
+                    }
+                }
+            }
+        }
         return changed
     }
 

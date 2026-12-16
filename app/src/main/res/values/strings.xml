@@ -38,6 +38,9 @@
     <string name="setting_bt_mic_title">屏蔽蓝牙耳机麦克风</string>
     <string name="setting_bt_mic_desc">屏蔽经典蓝牙与 LE Audio 耳机麦，改用手机内置麦收音，保留正常听音</string>
 
+    <string name="setting_bt_allow_in_call_title">蜂窝通话兼容模式（通话时恢复蓝牙麦）</string>
+    <string name="setting_bt_allow_in_call_desc">默认关闭，打电话也使用手机麦；仅当个别机型普通电话出现耳机无声、单通或回声时开启</string>
+
     <string name="setting_bt_keep_a2dp_title">游戏防降音质模式（强保立体声）</string>
     <string name="setting_bt_keep_a2dp_desc">非蜂窝通话时阻止切入低音质 SCO，强保 A2DP 立体声；蜂窝来电自动放行（部分语音软件人声可能切回听筒）</string>
 

@@ -14,6 +14,7 @@ data class ModuleConfig(
     val blockPureUsbMic: Boolean = false,
     val blockBluetoothMic: Boolean = false,
     val blockBluetoothScoKeepA2dp: Boolean = false,
+    val allowBluetoothMicInCellularCall: Boolean = false,
     val hotToggleEnabled: Boolean = true,
     val appFallbackEnabled: Boolean = true,
     val appFallbackFilterDeviceList: Boolean = true,
@@ -27,6 +28,7 @@ data class ModuleConfig(
         putBoolean(KEY_BLOCK_PURE_USB_MIC, blockPureUsbMic)
         putBoolean(KEY_BLOCK_BT_MIC, blockBluetoothMic)
         putBoolean(KEY_BLOCK_BT_SCO_KEEP_A2DP, blockBluetoothScoKeepA2dp)
+        putBoolean(KEY_ALLOW_BT_MIC_IN_CALL, allowBluetoothMicInCellularCall)
         putBoolean(KEY_HOT_TOGGLE, hotToggleEnabled)
         putBoolean(KEY_APP_FALLBACK, appFallbackEnabled)
         putBoolean(KEY_APP_FALLBACK_FILTER_LIST, appFallbackFilterDeviceList)
@@ -44,6 +46,7 @@ data class ModuleConfig(
         const val KEY_BLOCK_PURE_USB_MIC = "block_pure_usb_mic"
         const val KEY_BLOCK_BT_MIC = "block_bt_mic"
         const val KEY_BLOCK_BT_SCO_KEEP_A2DP = "block_bt_sco_keep_a2dp"
+        const val KEY_ALLOW_BT_MIC_IN_CALL = "allow_bt_mic_in_cellular_call"
         const val KEY_HOT_TOGGLE = "hot_toggle_enabled"
         const val KEY_APP_FALLBACK = "app_fallback_enabled"
         const val KEY_APP_FALLBACK_FILTER_LIST = "app_fallback_filter_list"
@@ -67,6 +70,7 @@ data class ModuleConfig(
                 blockPureUsbMic = bundle.getBoolean(KEY_BLOCK_PURE_USB_MIC, false),
                 blockBluetoothMic = bundle.getBoolean(KEY_BLOCK_BT_MIC, false),
                 blockBluetoothScoKeepA2dp = bundle.getBoolean(KEY_BLOCK_BT_SCO_KEEP_A2DP, false),
+                allowBluetoothMicInCellularCall = bundle.getBoolean(KEY_ALLOW_BT_MIC_IN_CALL, false),
                 hotToggleEnabled = bundle.getBoolean(KEY_HOT_TOGGLE, true),
                 appFallbackEnabled = bundle.getBoolean(KEY_APP_FALLBACK, true),
                 appFallbackFilterDeviceList = bundle.getBoolean(KEY_APP_FALLBACK_FILTER_LIST, true),

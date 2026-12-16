@@ -231,6 +231,7 @@ data class ParsedAudioDevice(
 enum class FilterDecision(val shouldBlock: Boolean, val reason: String) {
     ALLOW_DISABLED(false, "模块总开关已关闭"),
     ALLOW_BLUETOOTH(false, "蓝牙麦拦截未开启（放行）"),
+    ALLOW_BT_CELLULAR_CALL(false, "蜂窝通话自动放行蓝牙麦"),
     ALLOW_OUTPUT(false, "输出设备放行"),
     ALLOW_OTHER_INPUT(false, "非目标输入设备放行"),
     ALLOW_35MM_DISABLED(false, "未启用 3.5mm 拦截"),
@@ -284,7 +285,8 @@ object AudioDeviceMatcher {
     fun evaluateInputConnection(
         device: ParsedAudioDevice,
         config: ModuleConfig,
-        usbRegistry: UsbAudioCardRegistry
+        usbRegistry: UsbAudioCardRegistry,
+        inCellularCall: Boolean = false
     ): FilterDecision {
         // Guard 1: Outputs are NEVER blocked.
         if (!device.isInput) return FilterDecision.ALLOW_OUTPUT
@@ -296,6 +298,9 @@ object AudioDeviceMatcher {
         if (device.isBluetooth) {
             if (!config.blockBluetoothMic) {
                 return FilterDecision.ALLOW_BLUETOOTH
+            }
+            if (inCellularCall && config.allowBluetoothMicInCellularCall) {
+                return FilterDecision.ALLOW_BT_CELLULAR_CALL
             }
             return if (AudioDeviceConstants.isBleInput(device.internalType, device.publicType)) {
                 FilterDecision.BLOCK_BT_BLE
@@ -342,6 +347,22 @@ object AudioDeviceMatcher {
         }
 
         return FilterDecision.ALLOW_OTHER_INPUT
+    }
+
+    /**
+     * Returns the status code that AudioSystem.setDeviceConnectionState should return when an
+     * input connection is intercepted without forwarding to native AudioPolicyManager:
+     * - Bluetooth inputs MUST return AUDIO_STATUS_OK (0) so AOSP AudioDeviceInventory and
+     *   BtHelper.onSetBtScoActiveDevice() preserve mBluetoothHeadsetDevice and SCO downlink audio.
+     * - Wired / USB inputs return AUDIO_STATUS_ERROR (-1) so AudioDeviceInventory bails out
+     *   before sendDeviceConnectionIntent(DEVICE_IN_USB_HEADSET) can broadcast microphone=1.
+     */
+    fun blockedReturnStatusFor(device: ParsedAudioDevice): Int {
+        return if (device.isBluetooth) {
+            AudioDeviceConstants.AUDIO_STATUS_OK
+        } else {
+            AudioDeviceConstants.AUDIO_STATUS_ERROR
+        }
     }
 
     /**

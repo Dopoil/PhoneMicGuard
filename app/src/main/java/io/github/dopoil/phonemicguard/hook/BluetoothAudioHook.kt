@@ -32,6 +32,8 @@ object BluetoothAudioHook {
     @Volatile
     private var currentPhoneState: Int = AudioDeviceConstants.MODE_NORMAL
 
+    private val phoneStateLock = Any()
+
     @Volatile
     private var a2dpProxyRef: WeakReference<Any>? = null
 
@@ -41,11 +43,12 @@ object BluetoothAudioHook {
     @Volatile
     private var cachedCodecSnapshot: BluetoothCodecSnapshot = BluetoothCodecSnapshot()
 
-    fun isInCellularCall(): Boolean {
-        val state = currentPhoneState
+    private fun isCellularCallState(state: Int): Boolean {
         return state == AudioDeviceConstants.MODE_IN_CALL ||
             state == AudioDeviceConstants.MODE_RINGTONE
     }
+
+    fun isInCellularCall(): Boolean = isCellularCallState(currentPhoneState)
 
     fun install(module: XposedInterface, classLoader: ClassLoader) {
         moduleRef = module
@@ -59,7 +62,7 @@ object BluetoothAudioHook {
             ?: ReflectUtil.findClassOrNull("android.media.AudioSystem", null)
             ?: return
 
-        // 1. Track cellular phone state so Tier 2 NEVER breaks cellular calls
+        // 1. Track cellular phone state so Bluetooth calls stay audible and Tier 2 yields cleanly
         for (method in audioSystemClass.declaredMethods) {
             if (method.name != "setPhoneState") continue
             if (Modifier.isAbstract(method.modifiers)) continue
@@ -70,13 +73,40 @@ object BluetoothAudioHook {
                 module.hook(method)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept { chain ->
+                        var transitionedOutOfCall = false
                         runCatching {
-                            val state = chain.args.firstOrNull() as? Int
-                            if (state != null) {
-                                currentPhoneState = state
+                            val state = chain.args.firstOrNull() as? Int ?: return@runCatching
+                            var transitionedIntoCall = false
+                            synchronized(phoneStateLock) {
+                                val prevState = currentPhoneState
+                                if (prevState != state) {
+                                    val wasInCall = isCellularCallState(prevState)
+                                    val nowInCall = isCellularCallState(state)
+                                    currentPhoneState = state
+                                    transitionedIntoCall = !wasInCall && nowInCall
+                                    transitionedOutOfCall = wasInCall && !nowInCall
+                                }
+                            }
+                            if (transitionedIntoCall) {
+                                // Restore BT mic BEFORE native AudioPolicyManager::setPhoneState
+                                // computes call routing so voice RX/TX patches see IN_BT_SCO immediately.
+                                AudioSystemHook.reconcileBluetoothForCallState(inCellularCall = true)
+                            }
+                        }.onFailure { t ->
+                            HookDiagnostics.logError("AudioSystem.setPhoneState(before)", t)
+                        }
+
+                        val result = chain.proceed()
+
+                        if (transitionedOutOfCall) {
+                            runCatching {
+                                // Re-block BT mic AFTER native call routing has torn down.
+                                AudioSystemHook.reconcileBluetoothForCallState(inCellularCall = false)
+                            }.onFailure { t ->
+                                HookDiagnostics.logError("AudioSystem.setPhoneState(after)", t)
                             }
                         }
-                        chain.proceed()
+                        result
                     }
                 val sig = params.joinToString(",") { it.simpleName }
                 HookDiagnostics.recordHookPoint("AudioSystem.setPhoneState($sig)")
@@ -112,7 +142,8 @@ object BluetoothAudioHook {
                             val forceConfig = args[1] as? Int ?: return@runCatching null
 
                             if (usage == AudioDeviceConstants.FOR_RECORD &&
-                                forceConfig == AudioDeviceConstants.FORCE_BT_SCO
+                                forceConfig == AudioDeviceConstants.FORCE_BT_SCO &&
+                                !(cfg.allowBluetoothMicInCellularCall && isInCellularCall())
                             ) {
                                 args[1] = AudioDeviceConstants.FORCE_NONE
                                 HookDiagnostics.incrementBtBlocked()
@@ -418,13 +449,16 @@ object BluetoothAudioHook {
         val method = setForceUseMethod ?: return
         runCatching {
             val mod = moduleRef
-            if (mod != null) {
-                mod.getInvoker(method)
-                    .setType(XposedInterface.Invoker.Type.ORIGIN)
-                    .invoke(null, AudioDeviceConstants.FOR_RECORD, AudioDeviceConstants.FORCE_NONE)
-            } else {
-                method.isAccessible = true
-                method.invoke(null, AudioDeviceConstants.FOR_RECORD, AudioDeviceConstants.FORCE_NONE)
+            val allowBtRecordInCall = config.allowBluetoothMicInCellularCall && isInCellularCall()
+            if (!allowBtRecordInCall) {
+                if (mod != null) {
+                    mod.getInvoker(method)
+                        .setType(XposedInterface.Invoker.Type.ORIGIN)
+                        .invoke(null, AudioDeviceConstants.FOR_RECORD, AudioDeviceConstants.FORCE_NONE)
+                } else {
+                    method.isAccessible = true
+                    method.invoke(null, AudioDeviceConstants.FOR_RECORD, AudioDeviceConstants.FORCE_NONE)
+                }
             }
             if (config.blockBluetoothScoKeepA2dp && !isInCellularCall()) {
                 if (mod != null) {
