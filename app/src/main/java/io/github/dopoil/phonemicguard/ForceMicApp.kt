@@ -19,7 +19,7 @@ class ForceMicApp : Application() {
             XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
                 override fun onServiceBind(service: XposedService) {
                     xposedService = service
-                    UiPrefsStore.syncInitialToRemoteIfEmpty(this@ForceMicApp)
+                    UiPrefsStore.syncPendingToRemote(this@ForceMicApp)
                     notifyServiceChanged(service)
                 }
 

@@ -51,6 +51,8 @@ data class ModuleConfig(
         const val KEY_APP_FALLBACK = "app_fallback_enabled"
         const val KEY_APP_FALLBACK_FILTER_LIST = "app_fallback_filter_list"
         const val KEY_VERBOSE_LOG = "verbose_log"
+        const val KEY_UPDATED_AT_MS = "updated_at_ms"
+        const val KEY_LOCAL_DIRTY = "local_dirty_sync"
 
         // IPC actions between UI app and system_server hook
         const val ACTION_SYNC_CONFIG = "io.github.dopoil.phonemicguard.ACTION_SYNC_CONFIG"
@@ -58,6 +60,7 @@ data class ModuleConfig(
         const val ACTION_STATUS_REPLY = "io.github.dopoil.phonemicguard.ACTION_STATUS_REPLY"
         const val EXTRA_AUTH_TOKEN = "auth_token"
         const val EXTRA_CONFIG_BUNDLE = "config_bundle"
+        const val EXTRA_UPDATED_AT_MS = "updated_at_ms"
         const val EXTRA_STATUS_BUNDLE = "status_bundle"
 
         fun fromBundle(bundle: Bundle?): ModuleConfig {

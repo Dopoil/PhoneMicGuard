@@ -20,11 +20,24 @@ object AudioDeviceConstants {
     const val FORCE_NONE: Int = 0
     const val FORCE_BT_SCO: Int = 3
 
+    // AudioSystem strategy role constants (Android 12+ / API 31+)
+    const val STRATEGY_PHONE_FALLBACK: Int = 0
+    const val DEVICE_ROLE_PREFERRED: Int = 1
+
     // AudioManager / AudioSystem phone state modes
     const val MODE_NORMAL: Int = 0
     const val MODE_RINGTONE: Int = 1
     const val MODE_IN_CALL: Int = 2
     const val MODE_IN_COMMUNICATION: Int = 3
+
+    // android.telephony.PreciseCallState constants
+    const val PRECISE_CALL_STATE_IDLE: Int = 0
+    const val PRECISE_CALL_STATE_ACTIVE: Int = 1
+    const val PRECISE_CALL_STATE_HOLDING: Int = 2
+    const val PRECISE_CALL_STATE_DIALING: Int = 3
+    const val PRECISE_CALL_STATE_ALERTING: Int = 4
+    const val PRECISE_CALL_STATE_INCOMING: Int = 5
+    const val PRECISE_CALL_STATE_WAITING: Int = 6
 
     // Wired / USB Input bitmasks
     const val DEVICE_IN_WIRED_HEADSET: Int = DEVICE_BIT_IN or 0x10          // 0x80000010
@@ -135,6 +148,20 @@ object AudioDeviceConstants {
             internalType == DEVICE_OUT_BLE_BROADCAST ||
             publicType == TYPE_BLE_HEADSET ||
             publicType == TYPE_BLE_SPEAKER
+    }
+
+    /**
+     * Returns true when the given output device is a Bluetooth voice-call downlink endpoint
+     * (Classic HFP SCO or LE Audio BLE Headset) whose Audio HAL voice session pairs with a
+     * corresponding Bluetooth microphone on Qualcomm AR-PAL and similar HALs.
+     */
+    fun isBluetoothCallOutput(internalType: Int, publicType: Int): Boolean {
+        return internalType == DEVICE_OUT_BLUETOOTH_SCO ||
+            internalType == DEVICE_OUT_BLUETOOTH_SCO_HEADSET ||
+            internalType == DEVICE_OUT_BLUETOOTH_SCO_CARKIT ||
+            internalType == DEVICE_OUT_BLE_HEADSET ||
+            publicType == TYPE_BLUETOOTH_SCO ||
+            publicType == TYPE_BLE_HEADSET
     }
 
     fun isUsbOutputInternalType(internalType: Int): Boolean {

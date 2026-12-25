@@ -305,6 +305,10 @@ object AudioSystemHook {
         }.getOrDefault(false)
     }
 
+    fun hasBlockedBluetoothInput(): Boolean {
+        return trackedInputs.values.any { it.device.isBluetooth && it.blockedByUs }
+    }
+
     fun snapshotTrackedInputs(): List<String> {
         return trackedInputs.values.map { entry ->
             val stateLabel = if (entry.blockedByUs) "已拦截" else "已放行"

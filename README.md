@@ -93,6 +93,18 @@ keyPassword=YOUR_KEY_PASSWORD
 
 ---
 
+## 更新日志
+
+### v1.3.2
+- **修复蜂窝通话双边无声问题**：修复戴蓝牙耳机接听蜂窝来电（带内铃声已先连 SCO）或极速 SCO 去电时，在高通 AR-PAL 等架构下 `VoiceStart` 触发 `-19 [TF-NOSOUND]` 导致的双边无声问题。通过纯 AOSP `system_server` 路由自举引导（`AudioSystem` 策略追踪 + `setPhoneState` + `TelephonyRegistry.notifyPreciseCallState`），无需新增 LSPosed 作用域，在保留「蓝牙听音 + 手机麦收音」的前提下稳定拉起通话流。
+- **修复配置同步被旧值回滚**：为 `RemotePreferences` 与实时 IPC 配置同步引入单调时间戳与本地待同步标记，确保所有开关及详细调试日志即时生效并可靠持久化。
+- **补充单元测试**：补齐蜂窝通话自举状态机与配置同步优先级单元测试（22 项全量通过）。
+
+### v1.3.1
+- 新增蜂窝通话兼容模式开关（默认关闭）并优化蓝牙耳机麦克风屏蔽与系统诊断体验。
+
+---
+
 ## 版权与开源协议
 
 - Copyright © 2026 **Dopoil**

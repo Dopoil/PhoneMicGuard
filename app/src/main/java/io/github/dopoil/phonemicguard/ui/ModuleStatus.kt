@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import io.github.dopoil.phonemicguard.config.ModuleConfig
+import io.github.dopoil.phonemicguard.config.UiPrefsStore
 
 /**
  * Activation helper & authenticated IPC client to communicate with SystemServerBridge.
@@ -29,9 +30,11 @@ object ModuleStatus {
     }
 
     fun pushConfigToSystemServer(context: Context, config: ModuleConfig) {
+        val updatedAtMs = UiPrefsStore.lastUpdatedAtMs(context)
         val intent = Intent(ModuleConfig.ACTION_SYNC_CONFIG).apply {
             putExtra(ModuleConfig.EXTRA_AUTH_TOKEN, createAuthToken(context))
             putExtra(ModuleConfig.EXTRA_CONFIG_BUNDLE, config.toBundle())
+            putExtra(ModuleConfig.EXTRA_UPDATED_AT_MS, updatedAtMs)
         }
         context.sendBroadcast(intent)
     }
